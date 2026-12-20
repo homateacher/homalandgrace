@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>에벤에셀 - 부부 감사 일기</title>
+    <title>호마 부부 은혜 일기</title>
 
     <!-- Tailwind CSS CDN 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        // 따뜻한 베이지/아이보리 톤 팔레트 및 다크모드 설정
+        // 편안한 민트/옅은 초록 톤 팔레트 및 다크모드 설정 (기존 warm 클래스명을 민트 계열로 통일)
         tailwind.config = {
             darkMode: 'class',
             theme: {
@@ -19,16 +19,29 @@
                     },
                     colors: {
                         warm: {
-                            50: '#faf8f5',
-                            100: '#f3eee7',
-                            200: '#e6dccf',
-                            300: '#d5c4ae',
-                            400: '#bfa588',
-                            500: '#a88766',
-                            600: '#8f6d4f',
-                            700: '#74563f',
-                            800: '#5e4635',
-                            900: '#49372a',
+                            50: '#f2faf6',
+                            100: '#e4f4ec',
+                            200: '#c8e8d8',
+                            300: '#9dd5bc',
+                            400: '#6bb897',
+                            500: '#499978',
+                            600: '#377e62',
+                            700: '#2a644e',
+                            800: '#224f3e',
+                            900: '#18382c',
+                        },
+                        stone: {
+                            50: '#f4f8f6',
+                            100: '#e6efe9',
+                            200: '#cddcd4',
+                            300: '#adc2b7',
+                            400: '#86a194',
+                            500: '#658074',
+                            600: '#475f55',
+                            700: '#2d4039',
+                            800: '#1f2e29',
+                            900: '#15201c',
+                            950: '#0e1714',
                         }
                     }
                 }
@@ -83,24 +96,29 @@
         .animate-shake {
             animation: shake 0.35s ease-in-out;
         }
+
+        /* 드롭다운 긴 말씀 텍스트가 화면을 넘치지 않도록 처리 */
+        select {
+            text-overflow: ellipsis;
+        }
     </style>
 </head>
 <body class="bg-warm-50 text-warm-900 dark:bg-stone-900 dark:text-stone-100 font-sans min-h-screen overflow-x-hidden transition-colors duration-300">
 
     <!-- 부부 전용 비밀번호 잠금 화면 -->
-    <div id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-warm-50 via-amber-50/60 to-warm-100 dark:from-stone-950 dark:via-stone-900 dark:to-warm-900/40 px-4 py-8 overflow-y-auto">
+    <div id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-warm-50 via-emerald-50/70 to-teal-50/70 dark:from-stone-950 dark:via-stone-900 dark:to-warm-900/40 px-4 py-8 overflow-y-auto">
         <!-- 잠금 화면 우측 상단 다크모드 토글 -->
-        <button id="lockThemeToggle" type="button" class="fixed top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center text-warm-700 dark:text-amber-300 bg-white/70 dark:bg-stone-800/70 border border-warm-200/70 dark:border-stone-700 hover:bg-white dark:hover:bg-stone-800 transition-colors shadow-sm" aria-label="화면 테마 변경" title="라이트/다크 모드 전환">
+        <button id="lockThemeToggle" type="button" class="fixed top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center text-warm-700 dark:text-emerald-300 bg-white/75 dark:bg-stone-800/75 border border-warm-200/70 dark:border-stone-700 hover:bg-white dark:hover:bg-stone-800 transition-colors shadow-sm" aria-label="화면 테마 변경" title="라이트/다크 모드 전환">
             <i id="lockThemeIcon" class="fa-solid fa-moon text-base"></i>
         </button>
 
         <div id="lockCard" class="w-full max-w-sm bg-white/95 dark:bg-stone-800/95 backdrop-blur-md rounded-3xl p-6 sm:p-7 shadow-xl border border-warm-200/80 dark:border-stone-700 space-y-5 animate-fade-in">
             <!-- 로고 및 인사말 -->
             <div class="text-center space-y-2">
-                <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-200 to-warm-300 dark:from-amber-700/70 dark:to-warm-800 flex items-center justify-center text-warm-800 dark:text-amber-100 shadow-sm">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-emerald-200 to-warm-300 dark:from-emerald-800/80 dark:to-warm-800 flex items-center justify-center text-warm-800 dark:text-emerald-100 shadow-sm">
                     <i class="fa-solid fa-lock text-xl"></i>
                 </div>
-                <h1 class="font-serif font-bold text-2xl text-warm-900 dark:text-stone-100">에벤에셀</h1>
+                <h1 class="font-serif font-bold text-2xl text-warm-900 dark:text-stone-100">호마 부부 은혜 일기</h1>
                 <p class="text-xs text-warm-500 dark:text-stone-400">우리 부부만의 소중한 감사 기록 공간</p>
             </div>
 
@@ -129,7 +147,7 @@
                     </div>
                     <p id="lockErrorMsg" class="hidden mt-1.5 text-xs text-rose-500 dark:text-rose-400 font-medium"></p>
                     <p id="lockHintText" class="mt-2 text-[11px] text-warm-500 dark:text-stone-400 leading-relaxed text-center">
-                        기본 비밀번호: <strong class="text-warm-700 dark:text-amber-300">1004</strong> (접속 후 상단 자물쇠 버튼에서 변경 가능)
+                        기본 비밀번호: <strong class="text-warm-700 dark:text-emerald-300">1004</strong> (접속 후 상단 자물쇠 버튼에서 변경 가능)
                     </p>
                 </div>
 
@@ -150,27 +168,27 @@
 
     <!-- 상단 고정 헤더 -->
     <header id="appHeader" class="hidden sticky top-0 z-30 bg-warm-50/85 dark:bg-stone-900/85 backdrop-blur-md border-b border-warm-200/70 dark:border-stone-800">
-        <div class="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <div class="max-w-2xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
             <!-- 앱 로고 및 타이틀 -->
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-200 to-warm-300 dark:from-amber-700/60 dark:to-warm-800 flex items-center justify-center text-warm-800 dark:text-amber-100 shadow-sm shrink-0">
+            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-200 to-warm-300 dark:from-emerald-800/70 dark:to-warm-800 flex items-center justify-center text-warm-800 dark:text-emerald-100 shadow-sm shrink-0">
                     <i class="fa-solid fa-seedling text-base"></i>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="font-serif font-bold text-lg leading-tight text-warm-900 dark:text-stone-100 truncate">에벤에셀</h1>
-                    <p id="headerSubtitle" class="text-[11px] text-warm-500 dark:text-stone-400 leading-tight truncate">부부 감사 일기</p>
+                    <h1 class="font-serif font-bold text-[15px] sm:text-lg leading-tight text-warm-900 dark:text-stone-100 truncate">호마 부부 은혜 일기</h1>
+                    <p id="headerSubtitle" class="text-[11px] text-warm-500 dark:text-stone-400 leading-tight truncate">오늘의 감사 기록</p>
                 </div>
             </div>
 
             <!-- 상태 배지, 잠금 설정 및 다크모드 토글 -->
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <span id="syncStatus" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-warm-100 text-warm-700 dark:bg-stone-800 dark:text-stone-300 border border-warm-200/60 dark:border-stone-700">
+            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+                <span id="syncStatus" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2 sm:px-2.5 py-1 rounded-full bg-warm-100 text-warm-700 dark:bg-stone-800 dark:text-stone-300 border border-warm-200/60 dark:border-stone-700">
                     <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> 연결 중...
                 </span>
-                <button id="openLockSettingsBtn" type="button" class="w-10 h-10 rounded-full flex items-center justify-center text-warm-700 dark:text-stone-300 hover:bg-warm-100 dark:hover:bg-stone-800 transition-colors" aria-label="잠금 및 비밀번호 설정" title="접속자 전환 / 비밀번호 변경 / 잠그기">
+                <button id="openLockSettingsBtn" type="button" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-warm-700 dark:text-stone-300 hover:bg-warm-100 dark:hover:bg-stone-800 transition-colors" aria-label="잠금 및 비밀번호 설정" title="접속자 전환 / 비밀번호 변경 / 잠그기">
                     <i class="fa-solid fa-lock text-sm"></i>
                 </button>
-                <button id="themeToggle" type="button" class="w-10 h-10 rounded-full flex items-center justify-center text-warm-700 dark:text-amber-300 hover:bg-warm-100 dark:hover:bg-stone-800 transition-colors" aria-label="화면 테마 변경" title="라이트/다크 모드 전환">
+                <button id="themeToggle" type="button" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-warm-700 dark:text-emerald-300 hover:bg-warm-100 dark:hover:bg-stone-800 transition-colors" aria-label="화면 테마 변경" title="라이트/다크 모드 전환">
                     <i id="themeIcon" class="fa-solid fa-moon text-base"></i>
                 </button>
             </div>
@@ -180,34 +198,78 @@
     <!-- 메인 콘텐츠 영역 -->
     <main id="appMain" class="hidden max-w-2xl mx-auto px-4 py-6 pb-20 space-y-6">
 
+        <!-- 0. 맨 윗단: 오늘의 추천 말씀 (랜덤 추천 + 말씀의 뜻) -->
+        <section id="dailyVerseSection" class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-100/90 via-warm-100 to-teal-100/70 dark:from-emerald-950/60 dark:via-stone-800 dark:to-teal-950/50 border border-emerald-200/90 dark:border-emerald-800/50 p-5 sm:p-6 shadow-sm space-y-3.5">
+            <div class="flex items-start justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-9 h-9 rounded-2xl bg-white/90 dark:bg-emerald-900/60 text-warm-700 dark:text-emerald-300 flex items-center justify-center shadow-sm shrink-0">
+                        <i class="fa-solid fa-book-bible text-sm"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <h2 class="font-serif font-bold text-sm sm:text-base text-warm-900 dark:text-stone-100">오늘의 추천 말씀</h2>
+                            <span id="dailyVerseCategory" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/85 dark:bg-emerald-900/50 text-warm-700 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-700/60">#감사</span>
+                        </div>
+                        <p class="text-[11px] text-warm-600 dark:text-stone-400">우리 부부에게 들려주시는 오늘의 은혜</p>
+                    </div>
+                </div>
+                <button id="refreshDailyVerseBtn" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/90 hover:bg-white text-warm-800 dark:bg-stone-700/85 dark:hover:bg-stone-700 dark:text-emerald-200 border border-emerald-200/80 dark:border-stone-600 shadow-sm transition-all active:scale-95">
+                    <i class="fa-solid fa-rotate text-[10px]"></i> 다른 말씀
+                </button>
+            </div>
+
+            <div class="bg-white/80 dark:bg-stone-900/45 rounded-2xl p-4 sm:p-5 space-y-3 border border-white/90 dark:border-stone-700/60">
+                <div class="space-y-1.5">
+                    <p id="dailyVerseText" class="font-serif text-[15px] sm:text-base font-bold leading-relaxed text-warm-900 dark:text-stone-100 break-words">"범사에 감사하라 이것이 그리스도 예수 안에서 너희를 향하신 하나님의 뜻이니라"</p>
+                    <p id="dailyVerseRef" class="text-xs font-semibold text-warm-600 dark:text-emerald-300">- 데살로니가전서 5:18</p>
+                </div>
+
+                <div class="bg-warm-50/90 dark:bg-stone-800/75 rounded-xl px-3.5 py-2.5 border-l-4 border-warm-400 dark:border-emerald-500/80 space-y-0.5">
+                    <p class="text-[10px] font-bold tracking-wide text-warm-600 dark:text-emerald-300 flex items-center gap-1">
+                        <i class="fa-regular fa-lightbulb"></i> 말씀의 뜻
+                    </p>
+                    <p id="dailyVerseMeaning" class="text-xs leading-relaxed text-warm-800 dark:text-stone-200 break-words">기쁜 날뿐 아니라 이해되지 않는 상황 속에서도 감사할 때, 우리를 선하게 이끄시는 하나님의 뜻을 더욱 깊이 신뢰하게 됩니다.</p>
+                </div>
+
+                <div class="flex justify-end pt-0.5">
+                    <button id="useDailyVerseBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-warm-100 hover:bg-warm-200 text-warm-800 dark:bg-emerald-900/50 dark:hover:bg-emerald-900/80 dark:text-emerald-200 transition-colors">
+                        <i class="fa-solid fa-pen-to-square text-[10px]"></i> 이 말씀으로 감사 쓰기
+                    </button>
+                </div>
+            </div>
+        </section>
+
         <!-- 1. 마음의 쉼터 (랜덤 은혜 뽑기) -->
-        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-amber-50 via-warm-100 to-orange-50/70 dark:from-stone-800 dark:via-warm-900/40 dark:to-stone-800 border border-amber-200/70 dark:border-amber-800/40 p-5 sm:p-6 shadow-sm space-y-3.5">
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-warm-50 to-emerald-50/70 dark:from-stone-800 dark:via-warm-900/25 dark:to-stone-800 border border-warm-200/80 dark:border-stone-700 p-5 sm:p-6 shadow-sm space-y-3.5">
             <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2 min-w-0">
-                    <span class="w-8 h-8 rounded-xl bg-amber-200/70 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-sun text-sm"></i>
+                    <span class="w-8 h-8 rounded-xl bg-warm-200/75 dark:bg-emerald-900/50 text-warm-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-leaf text-sm"></i>
                     </span>
                     <div class="min-w-0">
                         <h2 class="font-serif font-bold text-sm sm:text-base text-warm-900 dark:text-stone-100">마음의 쉼터 · 다시 기억하기</h2>
                         <p class="text-[11px] text-warm-600 dark:text-stone-400">지치는 날, 지나온 은혜를 꺼내어 보세요</p>
                     </div>
                 </div>
-                <button id="randomGraceBtn" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/90 hover:bg-white text-warm-800 dark:bg-stone-700/80 dark:hover:bg-stone-700 dark:text-amber-200 border border-warm-200/80 dark:border-stone-600 shadow-sm transition-all active:scale-95">
+                <button id="randomGraceBtn" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-warm-50 hover:bg-warm-100 text-warm-800 dark:bg-stone-700/80 dark:hover:bg-stone-700 dark:text-emerald-200 border border-warm-200 dark:border-stone-600 shadow-sm transition-all active:scale-95">
                     <i class="fa-solid fa-shuffle text-[10px]"></i> 다른 은혜 보기
                 </button>
             </div>
 
-            <div class="bg-white/70 dark:bg-stone-900/40 rounded-2xl p-4 space-y-2.5 border border-white/80 dark:border-stone-700/50">
+            <div class="bg-white/85 dark:bg-stone-900/40 rounded-2xl p-4 space-y-2.5 border border-warm-100 dark:border-stone-700/50">
+                <div id="graceQuotePhotoWrap" class="hidden rounded-xl overflow-hidden border border-warm-200/70 dark:border-stone-700 bg-warm-50 dark:bg-stone-900">
+                    <img id="graceQuotePhoto" alt="기억의 사진" class="w-full max-h-52 object-cover cursor-pointer hover:opacity-95 transition-opacity">
+                </div>
                 <p id="graceQuoteText" class="font-serif text-sm sm:text-[15px] leading-relaxed text-warm-900 dark:text-stone-100 break-words">"잠시 후 우리 부부의 소중한 은혜가 떠오릅니다..."</p>
-                <p id="graceQuoteVerse" class="hidden font-serif text-xs leading-relaxed text-amber-800 dark:text-amber-200/90 bg-amber-50/80 dark:bg-amber-950/30 rounded-xl px-3 py-2 border-l-2 border-amber-400 break-words"></p>
-                <div id="graceQuoteMeta" class="flex items-center flex-wrap gap-1.5 text-[11px] text-warm-500 dark:text-stone-400">- 에벤에셀의 하나님을 기억하며</div>
+                <p id="graceQuoteVerse" class="hidden font-serif text-xs leading-relaxed text-warm-800 dark:text-emerald-200/90 bg-warm-50/90 dark:bg-emerald-950/30 rounded-xl px-3 py-2 border-l-2 border-warm-400 dark:border-emerald-500 break-words"></p>
+                <div id="graceQuoteMeta" class="flex items-center flex-wrap gap-1.5 text-[11px] text-warm-500 dark:text-stone-400">- 여기까지 도우신 하나님을 기억하며</div>
             </div>
         </section>
 
         <!-- 2. 오늘의 감사 기록하기 -->
-        <section class="bg-white dark:bg-stone-800 rounded-3xl p-5 sm:p-6 shadow-sm border border-warm-200/70 dark:border-stone-700 space-y-4">
+        <section id="gratitudeFormSection" class="bg-white dark:bg-stone-800 rounded-3xl p-5 sm:p-6 shadow-sm border border-warm-200/70 dark:border-stone-700 space-y-4">
             <h2 class="font-serif font-bold text-base text-warm-900 dark:text-stone-100 flex items-center gap-2">
-                <i class="fa-solid fa-pen-nib text-warm-500 dark:text-amber-400 text-sm"></i>
+                <i class="fa-solid fa-pen-nib text-warm-500 dark:text-emerald-400 text-sm"></i>
                 오늘의 감사 기록하기
             </h2>
 
@@ -244,10 +306,30 @@
                     <textarea id="gratitudeContent" rows="3" placeholder="작은 일도 좋아요. 오늘 경험한 하나님의 은혜와 감사를 기록해 보세요..." class="w-full px-4 py-3 rounded-2xl bg-warm-50 dark:bg-stone-900/60 border border-warm-200 dark:border-stone-700 text-sm text-warm-900 dark:text-stone-100 placeholder:text-warm-400 dark:placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-warm-400/50 resize-none transition-all"></textarea>
                 </div>
 
-                <!-- 말씀 한 구절 (선택) -->
-                <div>
-                    <label for="bibleVerse" class="block text-xs font-medium text-warm-600 dark:text-stone-400 mb-1.5">함께 기억할 말씀 한 구절 <span class="text-warm-400 dark:text-stone-500 font-normal">(선택)</span></label>
-                    <input id="bibleVerse" type="text" placeholder="예: 데살로니가전서 5:18 - 범사에 감사하라" class="w-full px-4 py-2.5 rounded-2xl bg-warm-50 dark:bg-stone-900/60 border border-warm-200 dark:border-stone-700 text-sm text-warm-900 dark:text-stone-100 placeholder:text-warm-400 dark:placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-warm-400/50 transition-all">
+                <!-- 사진 추가 (선택) -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-medium text-warm-600 dark:text-stone-400">그날의 감사한 기억 사진 <span class="text-warm-400 dark:text-stone-500 font-normal">(선택 · 자동 용량 최적화)</span></label>
+                    <input id="gratitudePhotoInput" type="file" accept="image/*" class="hidden">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button id="choosePhotoBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-medium bg-warm-50 hover:bg-warm-100 text-warm-700 dark:bg-stone-900/60 dark:hover:bg-stone-700/70 dark:text-stone-200 border border-dashed border-warm-300 dark:border-stone-600 transition-colors">
+                            <i class="fa-regular fa-image text-sm text-warm-500 dark:text-emerald-400"></i>
+                            <span id="choosePhotoBtnText">사진 선택하기</span>
+                        </button>
+                        <span id="photoStatusText" class="text-[11px] text-warm-500 dark:text-stone-400"></span>
+                    </div>
+                    <div id="photoPreviewWrap" class="hidden relative rounded-2xl overflow-hidden border border-warm-200 dark:border-stone-700 bg-warm-50 dark:bg-stone-900">
+                        <img id="photoPreviewImg" alt="첨부한 감사 사진 미리보기" class="w-full max-h-60 object-cover">
+                        <button id="removePhotoBtn" type="button" class="absolute top-2.5 right-2.5 px-2.5 py-1.5 rounded-full bg-stone-900/75 hover:bg-stone-900 text-white text-[11px] font-medium flex items-center gap-1 shadow-sm transition-colors" aria-label="첨부 사진 삭제">
+                            <i class="fa-solid fa-xmark"></i> 삭제
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 말씀 한 구절 선택 (드롭다운 30선 + 직접 입력) -->
+                <div class="space-y-2">
+                    <label for="bibleVerseSelect" class="block text-xs font-medium text-warm-600 dark:text-stone-400">함께 기억할 말씀 한 구절 <span class="text-warm-400 dark:text-stone-500 font-normal">(선택 · 30선)</span></label>
+                    <select id="bibleVerseSelect" class="w-full px-3.5 py-2.5 rounded-2xl bg-warm-50 dark:bg-stone-900/60 border border-warm-200 dark:border-stone-700 text-sm text-warm-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-warm-400/50 transition-all"></select>
+                    <input id="bibleVerseCustom" type="text" placeholder="직접 말씀 구절을 입력해 주세요 (예: 시편 118:1 - 여호와께 감사하라)" class="hidden w-full px-4 py-2.5 rounded-2xl bg-warm-50 dark:bg-stone-900/60 border border-warm-200 dark:border-stone-700 text-sm text-warm-900 dark:text-stone-100 placeholder:text-warm-400 dark:placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-warm-400/50 transition-all">
                 </div>
 
                 <!-- 저장 버튼 -->
@@ -261,7 +343,7 @@
         <section class="space-y-4">
             <div class="flex items-center justify-between gap-2 px-1">
                 <h2 class="font-serif font-bold text-base text-warm-900 dark:text-stone-100 flex items-center gap-2">
-                    <i class="fa-solid fa-book-open text-warm-500 dark:text-amber-400 text-sm"></i>
+                    <i class="fa-solid fa-book-open text-warm-500 dark:text-emerald-400 text-sm"></i>
                     함께 쌓아온 감사
                 </h2>
                 <span id="totalCount" class="text-xs font-medium px-2.5 py-1 rounded-full bg-warm-100 text-warm-700 dark:bg-stone-800 dark:text-stone-300">총 0개</span>
@@ -302,12 +384,107 @@
         </div>
     </div>
 
+    <!-- 감사 기록 수정 모달 -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-sm px-4 py-5 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <div class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white dark:bg-stone-800 rounded-3xl p-5 sm:p-6 shadow-xl border border-warm-200 dark:border-stone-700 space-y-4 animate-fade-in">
+            <div class="flex items-center justify-between gap-2 sticky top-0 bg-white dark:bg-stone-800 pb-2 border-b border-warm-100 dark:border-stone-700 z-10">
+                <h3 id="editModalTitle" class="font-serif font-bold text-base text-warm-900 dark:text-stone-100 flex items-center gap-2">
+                    <i class="fa-regular fa-pen-to-square text-warm-600 dark:text-emerald-400"></i>
+                    감사 기록 수정하기
+                </h3>
+                <button id="closeEditModalBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-warm-400 hover:bg-warm-100 dark:hover:bg-stone-700 transition-colors" aria-label="닫기">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <form id="editForm" class="space-y-4">
+                <!-- 작성자 변경 (남편 / 아내 잘못 선택 시 수정) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-warm-600 dark:text-stone-400 mb-1.5">작성자</label>
+                        <div class="flex gap-2">
+                            <button type="button" data-edit-author="husband" class="edit-author-btn flex-1 py-2.5 rounded-xl border-2 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 border-transparent bg-warm-50 text-warm-600 dark:bg-stone-700/50 dark:text-stone-300">
+                                <i class="fa-solid fa-user text-[11px]"></i> 남편
+                            </button>
+                            <button type="button" data-edit-author="wife" class="edit-author-btn flex-1 py-2.5 rounded-xl border-2 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 border-transparent bg-warm-50 text-warm-600 dark:bg-stone-700/50 dark:text-stone-300">
+                                <i class="fa-solid fa-user text-[11px]"></i> 아내
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="editDateInput" class="block text-xs font-medium text-warm-600 dark:text-stone-400 mb-1.5">날짜</label>
+                        <input id="editDateInput" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-warm-50 dark:bg-stone-900/60 border border-warm-200 dark:border-stone-700 text-xs text-warm-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-warm-400/50">
+                    </div>
+                </div>
+
+                <!-- 주제 태그 변경 -->
+                <div>
+                    <label class="block text-xs font-medium text-warm-600 dark:text-stone-400 mb-1.5">주제 태그</label>
+                    <div id="editTagSelector" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- 내용 수정 -->
+                <div>
+                    <label for="editContentInput" class="block text-xs font-medium text-warm-600 dark:text-stone-400 mb-1.5">감사했던 일</label>
+                    <textarea id="editContentInput" rows="4" class="w-full px-3.5 py-2.5 rounded-2xl bg-warm-50 dark:bg-stone-900/60 border border-warm-200 dark:border-stone-700 text-sm text-warm-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-warm-400/50 resize-none"></textarea>
+                </div>
+
+                <!-- 말씀 구절 수정 -->
+                <div class="space-y-2">
+                    <label for="editBibleVerseSelect" class="block text-xs font-medium text-warm-600 dark:text-stone-400">말씀 한 구절</label>
+                    <select id="editBibleVerseSelect" class="w-full px-3.5 py-2.5 rounded-2xl bg-warm-50 dark:bg-stone-900/60 border border-warm-200 dark:border-stone-700 text-xs sm:text-sm text-warm-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-warm-400/50"></select>
+                    <input id="editBibleVerseCustom" type="text" placeholder="직접 말씀 구절 입력" class="hidden w-full px-3.5 py-2.5 rounded-2xl bg-warm-50 dark:bg-stone-900/60 border border-warm-200 dark:border-stone-700 text-xs sm:text-sm text-warm-900 dark:text-stone-100 placeholder:text-warm-400 dark:placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-warm-400/50">
+                </div>
+
+                <!-- 사진 수정/추가/삭제 -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-medium text-warm-600 dark:text-stone-400">사진</label>
+                    <input id="editPhotoInput" type="file" accept="image/*" class="hidden">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button id="editChoosePhotoBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-warm-50 hover:bg-warm-100 text-warm-700 dark:bg-stone-900/60 dark:hover:bg-stone-700/70 dark:text-stone-200 border border-dashed border-warm-300 dark:border-stone-600 transition-colors">
+                            <i class="fa-regular fa-image text-warm-500 dark:text-emerald-400"></i>
+                            <span id="editChoosePhotoBtnText">사진 추가/변경</span>
+                        </button>
+                        <span id="editPhotoStatusText" class="text-[11px] text-warm-500 dark:text-stone-400"></span>
+                    </div>
+                    <div id="editPhotoPreviewWrap" class="hidden relative rounded-2xl overflow-hidden border border-warm-200 dark:border-stone-700 bg-warm-50 dark:bg-stone-900">
+                        <img id="editPhotoPreviewImg" alt="수정 사진 미리보기" class="w-full max-h-52 object-cover">
+                        <button id="editRemovePhotoBtn" type="button" class="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-stone-900/75 hover:bg-stone-900 text-white text-[11px] font-medium flex items-center gap-1">
+                            <i class="fa-solid fa-xmark"></i> 삭제
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 하단 버튼 -->
+                <div class="flex gap-2.5 pt-2">
+                    <button id="cancelEditBtn" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-warm-100 hover:bg-warm-200 text-warm-700 dark:bg-stone-700 dark:hover:bg-stone-600 dark:text-stone-200 transition-colors">
+                        취소
+                    </button>
+                    <button id="saveEditBtn" type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-warm-700 hover:bg-warm-800 dark:bg-warm-500 dark:hover:bg-warm-400 text-white transition-colors disabled:opacity-60">
+                        수정 저장하기
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 사진 크게 보기 모달 -->
+    <div id="photoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+        <button id="closePhotoModalBtn" type="button" class="fixed top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors" aria-label="사진 닫기">
+            <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+        <div class="max-w-2xl w-full flex flex-col items-center gap-3">
+            <img id="photoModalImg" alt="크게 보기 사진" class="max-w-full max-h-[80vh] rounded-2xl object-contain shadow-2xl">
+            <p id="photoModalCaption" class="text-xs text-white/85 text-center leading-relaxed"></p>
+        </div>
+    </div>
+
     <!-- 잠금 및 비밀번호 설정 모달 -->
     <div id="lockSettingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-sm px-4 py-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="lockSettingsTitle">
         <div class="w-full max-w-sm bg-white dark:bg-stone-800 rounded-3xl p-6 shadow-xl border border-warm-200 dark:border-stone-700 space-y-5 animate-fade-in">
             <div class="flex items-center justify-between gap-2">
                 <h3 id="lockSettingsTitle" class="font-serif font-bold text-base text-warm-900 dark:text-stone-100 flex items-center gap-2">
-                    <i class="fa-solid fa-shield-heart text-warm-600 dark:text-amber-400"></i>
+                    <i class="fa-solid fa-shield-heart text-warm-600 dark:text-emerald-400"></i>
                     접속 및 비밀번호 설정
                 </h3>
                 <button id="closeLockSettingsBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-warm-400 hover:bg-warm-100 dark:hover:bg-stone-700 transition-colors" aria-label="닫기">
@@ -360,6 +537,7 @@
         // ============================================================
         // [외부 무료 배포 시 설정하는 곳]
         // deploy_guide.md 안내에 따라 복사한 설정 객체를 null 대신 붙여넣어 주세요.
+        // (기존 저장 데이터 및 비밀번호 유지를 위해 DEPLOY_APP_ID / PASSCODE_SALT는 변경하지 마세요.)
         // ============================================================
         const DEPLOY_FIREBASE_CONFIG = {
             apiKey: "AIzaSyC7TUcdVHK6PP-EaLsriaSrbz29Aye05_8",
@@ -377,6 +555,198 @@
 
         // 기본 주제 태그 목록
         const TAGS = ['가정', '자녀', '재정', '건강', '직장', '관계', '응답', '일상'];
+
+        // 은혜로운 말씀 30선 (감사 / 은혜 / 일상 카테고리 + 말씀의 뜻)
+        const BIBLE_VERSES = [
+            // 감사와 찬양 (10)
+            {
+                category: '감사',
+                ref: '데살로니가전서 5:18',
+                text: '범사에 감사하라 이것이 그리스도 예수 안에서 너희를 향하신 하나님의 뜻이니라',
+                meaning: '기쁜 날뿐 아니라 이해되지 않는 상황 속에서도 감사할 때, 우리를 선하게 이끄시는 하나님의 뜻을 더욱 깊이 신뢰하게 됩니다.'
+            },
+            {
+                category: '감사',
+                ref: '시편 107:1',
+                text: '여호와께 감사하라 그는 선하시며 그 인자하심이 영원함이로다',
+                meaning: '우리의 조건과 상관없이 하나님의 선하심과 한결같은 사랑은 영원하기에, 언제든 다시 감사를 시작할 수 있습니다.'
+            },
+            {
+                category: '감사',
+                ref: '시편 118:24',
+                text: '이 날은 여호와께서 정하신 것이라 이 날에 우리가 즐거워하고 기뻐하리로다',
+                meaning: '오늘 우리에게 주어진 하루는 우연이 아니라 하나님이 직접 예비하신 선물입니다. 오늘을 기쁨으로 누릴 이유가 충분합니다.'
+            },
+            {
+                category: '감사',
+                ref: '골로새서 3:15',
+                text: '그리스도의 평강이 너희 마음을 주장하게 하라 너희는 평강을 위하여 한 몸으로 부르심을 받았나니 너희는 또한 감사하는 자가 되라',
+                meaning: '마음이 흔들릴 때 주님이 주시는 평강을 붙들고 감사로 반응하면, 부부 사이와 가정 안에 깊은 화평이 자리 잡습니다.'
+            },
+            {
+                category: '감사',
+                ref: '골로새서 3:17',
+                text: '또 무엇을 하든지 말에나 일에나 다 주 예수의 이름으로 하고 그를 힘입어 하나님 아버지께 감사하라',
+                meaning: '작은 집안일이나 짧은 대화조차 주님의 이름으로 행하고 감사할 때, 평범한 일상이 하나님께 드리는 예배가 됩니다.'
+            },
+            {
+                category: '감사',
+                ref: '빌립보서 4:6',
+                text: '아무 것도 염려하지 말고 다만 모든 일에 기도와 간구로, 너희 구할 것을 감사함으로 하나님께 아뢰라',
+                meaning: '걱정이 찾아올 때 먼저 하나님께 내려놓고 이미 베푸신 은혜에 감사하면, 염려의 자리가 평안으로 바뀝니다.'
+            },
+            {
+                category: '감사',
+                ref: '시편 100:4',
+                text: '감사함으로 그의 문에 들어가며 찬송함으로 그의 궁정에 들어가서 그에게 감사하며 그의 이름을 송축할지어다',
+                meaning: '감사는 하나님께 가장 가까이 나아가는 마음의 문입니다. 오늘의 감사가 주님과 깊어지는 통로가 됩니다.'
+            },
+            {
+                category: '감사',
+                ref: '시편 103:2',
+                text: '내 영혼아 여호와를 송축하며 그의 모든 은택을 잊지 말지어다',
+                meaning: '힘든 순간에는 지나온 은혜를 쉽게 잊기 쉽습니다. 기록해 둔 감사를 다시 꺼내어 보며 주님의 돌보심을 기억하라는 부르심입니다.'
+            },
+            {
+                category: '감사',
+                ref: '시편 136:1',
+                text: '여호와께 감사하라 그는 선하시며 그 인자하심이 영원함이로다',
+                meaning: '우리 가정의 발걸음을 돌아볼 때마다 처음부터 끝까지 끊이지 않고 이어져 온 하나님의 신실한 사랑을 노래하는 말씀입니다.'
+            },
+            {
+                category: '감사',
+                ref: '히브리서 12:28',
+                text: '그러므로 우리가 흔들리지 않는 나라를 받았은즉 은혜를 받자 이로 말미암아 경건함과 두려움으로 하나님을 기쁘시게 섬길지니',
+                meaning: '세상 상황은 변해도 우리가 받은 하나님의 나라는 결코 흔들리지 않습니다. 그 확신 위에서 감사로 살아갈 수 있습니다.'
+            },
+            // 은혜와 위로 (10)
+            {
+                category: '은혜',
+                ref: '고린도후서 12:9',
+                text: '나에게 이르시기를 내 은혜가 네게 족하도다 이는 내 능력이 약한 데서 온전하여짐이라',
+                meaning: '우리의 연약함과 부족함이 드러나는 자리야말로 하나님의 은혜와 능력이 가장 선명하게 빛나는 자리입니다.'
+            },
+            {
+                category: '은혜',
+                ref: '예레미야애가 3:22-23',
+                text: '여호와의 인자와 긍휼이 무궁하시므로 우리가 진멸되지 아니함이니이다 이것들이 아침마다 새로우니 주의 성실하심이 크시도소이다',
+                meaning: '어제가 아무리 힘겨웠어도 오늘 아침에는 하나님의 새로운 자비와 은혜가 다시 시작됩니다.'
+            },
+            {
+                category: '은혜',
+                ref: '이사야 41:10',
+                text: '두려워하지 말라 내가 너와 함께 함이라 놀라지 말라 나는 네 하나님이 됨이라',
+                meaning: '혼자 버티는 것처럼 느껴질 때도 하나님이 곁에서 우리의 손을 굳게 붙잡고 함께 걸어가고 계십니다.'
+            },
+            {
+                category: '은혜',
+                ref: '로마서 8:28',
+                text: '우리가 알거니와 하나님을 사랑하는 자 곧 그의 뜻대로 부르심을 입은 자들에게는 모든 것이 합력하여 선을 이루느니라',
+                meaning: '지금 당장 이해하기 어려운 일들도 결국 하나님의 선하신 계획 안에서 가장 좋은 열매로 빚어집니다.'
+            },
+            {
+                category: '은혜',
+                ref: '마태복음 11:28',
+                text: '수고하고 무거운 짐 진 자들아 다 내게로 오라 내가 너희를 쉬게 하리라',
+                meaning: '지친 몸과 무거운 마음으로 혼자 애쓰지 않아도 됩니다. 주님 품에 짐을 내려놓을 때 참된 쉼이 주어집니다.'
+            },
+            {
+                category: '은혜',
+                ref: '빌립보서 4:13',
+                text: '내게 능력 주시는 자 안에서 내가 모든 것을 할 수 있느니라',
+                meaning: '내 힘으로 버티는 것이 아니라, 어떤 형편 속에서도 힘 주시는 주님 덕분에 오늘을 넉넉히 이겨낼 수 있다는 고백입니다.'
+            },
+            {
+                category: '은혜',
+                ref: '요한복음 14:27',
+                text: '평안을 너희에게 끼치노니 곧 나의 평안을 너희에게 주노라',
+                meaning: '세상이 주는 일시적인 안정이 아니라, 어떤 바람이 불어도 빼앗기지 않는 깊은 평안을 주님께서 선물해 주십니다.'
+            },
+            {
+                category: '은혜',
+                ref: '에베소서 2:8',
+                text: '너희는 그 은혜에 의하여 믿음으로 말미암아 구원을 받았으니 이것은 너희에게서 난 것이 아니요 하나님의 선물이라',
+                meaning: '우리의 노력이나 자격이 아니라, 값없이 베풀어 주신 하나님의 무조건적인 선물 안에 우리가 살아갑니다.'
+            },
+            {
+                category: '은혜',
+                ref: '시편 23:1',
+                text: '여호와는 나의 목자시니 내게 부족함이 없으리로다',
+                meaning: '선한 목자 되신 하나님께서 우리 가정의 필요를 가장 잘 아시기에, 매 순간 알맞은 길과 쉼으로 인도하십니다.'
+            },
+            {
+                category: '은혜',
+                ref: '고린도후서 9:8',
+                text: '하나님이 능히 모든 은혜를 너희에게 넘치게 하시나니',
+                meaning: '하나님은 인색하게 채우시는 분이 아니라, 우리가 누리고 흘려보내기에도 넉넉할 만큼 은혜를 부어주십니다.'
+            },
+            // 일상과 동행 (10)
+            {
+                category: '일상',
+                ref: '전도서 4:9',
+                text: '두 사람이 한 사람보다 나음은 그들이 수고함으로 좋은 상을 얻을 것임이라',
+                meaning: '혼자가 아니라 부부로 함께 걷게 하신 하나님께 감사하게 합니다. 서로 기대고 응원할 때 삶의 열매가 더욱 풍성해집니다.'
+            },
+            {
+                category: '일상',
+                ref: '잠언 16:9',
+                text: '사람이 마음으로 자기의 길을 계획할지라도 그의 걸음을 인도하시는 이는 여호와시니라',
+                meaning: '우리의 계획이 조금 어긋날지라도 염려하지 마세요. 더 넓고 선하게 보시는 하나님께서 한 걸음씩 바른 길로 이끄십니다.'
+            },
+            {
+                category: '일상',
+                ref: '시편 121:8',
+                text: '여호와께서 너의 출입을 지금부터 영원까지 지키시리로다',
+                meaning: '집을 나서고 다시 돌아오는 평범한 출퇴근길과 모든 일상의 순간을 하나님이 변함없이 지켜주고 계십니다.'
+            },
+            {
+                category: '일상',
+                ref: '시편 119:105',
+                text: '주의 말씀은 내 발에 등이요 내 길에 빛이니이다',
+                meaning: '먼 미래가 다 보이지 않아도 걱정할 필요 없습니다. 오늘 내딛을 한 걸음을 비추기에 충분한 빛을 말씀으로 주십니다.'
+            },
+            {
+                category: '일상',
+                ref: '미가 6:8',
+                text: '오직 정의를 행하며 인자를 사랑하며 겸손하게 네 하나님과 함께 행하는 것이 아니냐',
+                meaning: '거창한 일이 아니라, 오늘 서로를 따뜻하게 대하고 겸손히 주님과 나란히 걷는 하루가 가장 귀한 삶입니다.'
+            },
+            {
+                category: '일상',
+                ref: '마태복음 6:33',
+                text: '그런즉 너희는 먼저 그의 나라와 그의 의를 구하라 그리하면 이 모든 것을 너희에게 더하시리라',
+                meaning: '일상의 필요와 걱정보다 먼저 하나님을 바라볼 때, 필요한 모든 것을 책임지시고 더해주시는 주님을 경험하게 됩니다.'
+            },
+            {
+                category: '일상',
+                ref: '잠언 3:5-6',
+                text: '너는 마음을 다하여 여호와를 신뢰하고 네 명철을 의지하지 말라 너는 범사에 그를 인정하라 그리하면 네 길을 지도하시리라',
+                meaning: '내 생각으로 다 해결하려 애쓰기보다 작은 선택마다 하나님께 맡길 때, 가장 안전한 길로 안내해 주십니다.'
+            },
+            {
+                category: '일상',
+                ref: '시편 37:5',
+                text: '네 길을 여호와께 맡기라 그를 의지하면 그가 이루시고',
+                meaning: '오늘의 숙제와 앞날의 고민을 두 손으로 꽉 쥐지 않고 하나님께 온전히 맡겨드릴 때 비로소 마음에 평안이 찾아옵니다.'
+            },
+            {
+                category: '일상',
+                ref: '갈라디아서 6:9',
+                text: '우리가 선을 행하되 낙심하지 말지니 포기하지 아니하면 때가 이르매 거두리라',
+                meaning: '당장 눈에 보이지 않아도 매일 사랑하고 감사하며 심은 작은 씨앗들은 하나님의 때에 아름다운 열매로 돌아옵니다.'
+            },
+            {
+                category: '일상',
+                ref: '사무엘상 7:12',
+                text: '에벤에셀이라 하고 여호와께서 여기까지 우리를 도우셨다 하니라',
+                meaning: '지나온 모든 순간에 도움의 손길이 되신 하나님을 기억하며, 앞으로 다가올 날들 역시 같은 하나님께 소망을 두게 하는 말씀입니다.'
+            }
+        ];
+
+        // 말씀 객체 -> 저장용 문자열 변환 (기존 저장 포맷과 완벽 호환)
+        function formatVerseValue(verseObj) {
+            return `${verseObj.ref} - ${verseObj.text}`;
+        }
 
         // 예시 감사 데이터 (체험/예시 채우기 용도)
         const SAMPLE_ENTRIES = [
@@ -421,6 +791,14 @@
         let lastRandomIndex = -1;
         let pendingDeleteId = null;
         let toastTimer = null;
+
+        // 오늘의 추천 말씀 / 사진 업로드 / 수정 모달 상태
+        let dailyVerseIndex = -1;
+        let currentPhotoData = '';
+        let editingId = null;
+        let editingAuthor = 'husband';
+        let editingTag = '가정';
+        let editingPhotoData = '';
 
         // 잠금 및 접속자 상태
         let isUnlocked = false;
@@ -474,14 +852,31 @@
         const syncStatus = document.getElementById('syncStatus');
         const themeToggle = document.getElementById('themeToggle');
         const themeIcon = document.getElementById('themeIcon');
+        const dailyVerseCategory = document.getElementById('dailyVerseCategory');
+        const refreshDailyVerseBtn = document.getElementById('refreshDailyVerseBtn');
+        const dailyVerseText = document.getElementById('dailyVerseText');
+        const dailyVerseRef = document.getElementById('dailyVerseRef');
+        const dailyVerseMeaning = document.getElementById('dailyVerseMeaning');
+        const useDailyVerseBtn = document.getElementById('useDailyVerseBtn');
         const randomGraceBtn = document.getElementById('randomGraceBtn');
+        const graceQuotePhotoWrap = document.getElementById('graceQuotePhotoWrap');
+        const graceQuotePhoto = document.getElementById('graceQuotePhoto');
         const graceQuoteText = document.getElementById('graceQuoteText');
         const graceQuoteVerse = document.getElementById('graceQuoteVerse');
         const graceQuoteMeta = document.getElementById('graceQuoteMeta');
+        const gratitudeFormSection = document.getElementById('gratitudeFormSection');
         const gratitudeForm = document.getElementById('gratitudeForm');
         const gratitudeDate = document.getElementById('gratitudeDate');
         const gratitudeContent = document.getElementById('gratitudeContent');
-        const bibleVerse = document.getElementById('bibleVerse');
+        const gratitudePhotoInput = document.getElementById('gratitudePhotoInput');
+        const choosePhotoBtn = document.getElementById('choosePhotoBtn');
+        const choosePhotoBtnText = document.getElementById('choosePhotoBtnText');
+        const photoStatusText = document.getElementById('photoStatusText');
+        const photoPreviewWrap = document.getElementById('photoPreviewWrap');
+        const photoPreviewImg = document.getElementById('photoPreviewImg');
+        const removePhotoBtn = document.getElementById('removePhotoBtn');
+        const bibleVerseSelect = document.getElementById('bibleVerseSelect');
+        const bibleVerseCustom = document.getElementById('bibleVerseCustom');
         const submitBtn = document.getElementById('submitBtn');
         const authorBtns = document.querySelectorAll('.author-btn');
         const tagSelector = document.getElementById('tagSelector');
@@ -492,6 +887,28 @@
         const deleteModal = document.getElementById('deleteModal');
         const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
         const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+        const editModal = document.getElementById('editModal');
+        const closeEditModalBtn = document.getElementById('closeEditModalBtn');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const editForm = document.getElementById('editForm');
+        const editAuthorBtns = document.querySelectorAll('.edit-author-btn');
+        const editDateInput = document.getElementById('editDateInput');
+        const editTagSelector = document.getElementById('editTagSelector');
+        const editContentInput = document.getElementById('editContentInput');
+        const editBibleVerseSelect = document.getElementById('editBibleVerseSelect');
+        const editBibleVerseCustom = document.getElementById('editBibleVerseCustom');
+        const editPhotoInput = document.getElementById('editPhotoInput');
+        const editChoosePhotoBtn = document.getElementById('editChoosePhotoBtn');
+        const editChoosePhotoBtnText = document.getElementById('editChoosePhotoBtnText');
+        const editPhotoStatusText = document.getElementById('editPhotoStatusText');
+        const editPhotoPreviewWrap = document.getElementById('editPhotoPreviewWrap');
+        const editPhotoPreviewImg = document.getElementById('editPhotoPreviewImg');
+        const editRemovePhotoBtn = document.getElementById('editRemovePhotoBtn');
+        const saveEditBtn = document.getElementById('saveEditBtn');
+        const photoModal = document.getElementById('photoModal');
+        const closePhotoModalBtn = document.getElementById('closePhotoModalBtn');
+        const photoModalImg = document.getElementById('photoModalImg');
+        const photoModalCaption = document.getElementById('photoModalCaption');
         const toast = document.getElementById('toast');
         const toastMsg = document.getElementById('toastMsg');
 
@@ -692,7 +1109,7 @@
         function updateLockHint() {
             if (!lockHintText) return;
             if (isDefaultPassword) {
-                lockHintText.innerHTML = `기본 비밀번호: <strong class="text-warm-700 dark:text-amber-300">${DEFAULT_PASSCODE}</strong> (접속 후 상단 자물쇠 버튼에서 변경 가능)`;
+                lockHintText.innerHTML = `기본 비밀번호: <strong class="text-warm-700 dark:text-emerald-300">${DEFAULT_PASSCODE}</strong> (접속 후 상단 자물쇠 버튼에서 변경 가능)`;
             } else {
                 lockHintText.textContent = '설정하신 부부 전용 비밀번호를 입력해 주세요.';
             }
@@ -734,7 +1151,7 @@
         function updateHeaderRoleText() {
             if (!headerSubtitle) return;
             const roleLabel = currentMember === 'husband' ? '남편' : '아내';
-            headerSubtitle.textContent = `${roleLabel} 접속중 · 부부 감사 일기`;
+            headerSubtitle.textContent = `${roleLabel} 접속중 · 오늘의 감사 기록`;
         }
 
         // 잠금 해제 처리
@@ -765,6 +1182,8 @@
             isUnlocked = false;
             closeLockSettingsModal();
             closeDeleteModal();
+            closeEditModal();
+            closePhotoModal();
 
             if (appHeader) appHeader.classList.add('hidden');
             if (appMain) appMain.classList.add('hidden');
@@ -850,6 +1269,263 @@
             });
         }
 
+        // 말씀 드롭다운(30선 + 직접 입력) 옵션 채우기
+        function populateVerseSelect(selectEl) {
+            if (!selectEl) return;
+            selectEl.innerHTML = '';
+
+            const noneOpt = document.createElement('option');
+            noneOpt.value = '';
+            noneOpt.textContent = '말씀 선택 안 함';
+            selectEl.appendChild(noneOpt);
+
+            const categories = [
+                { key: '감사', label: '감사와 찬양 (10선)' },
+                { key: '은혜', label: '은혜와 위로 (10선)' },
+                { key: '일상', label: '일상과 동행 (10선)' }
+            ];
+
+            categories.forEach(cat => {
+                const group = document.createElement('optgroup');
+                group.label = cat.label;
+                BIBLE_VERSES.filter(v => v.category === cat.key).forEach(v => {
+                    const opt = document.createElement('option');
+                    const fullVal = formatVerseValue(v);
+                    const previewText = v.text.length > 26 ? `${v.text.slice(0, 26)}...` : v.text;
+                    opt.value = fullVal;
+                    opt.textContent = `${v.ref} - ${previewText}`;
+                    group.appendChild(opt);
+                });
+                selectEl.appendChild(group);
+            });
+
+            const customOpt = document.createElement('option');
+            customOpt.value = '__custom__';
+            customOpt.textContent = '직접 말씀 구절 입력하기...';
+            selectEl.appendChild(customOpt);
+        }
+
+        // 드롭다운 선택값에 따라 직접 입력칸 표시 전환
+        function syncVerseInputVisibility(selectEl, customInputEl) {
+            if (!selectEl || !customInputEl) return;
+            if (selectEl.value === '__custom__') {
+                customInputEl.classList.remove('hidden');
+            } else {
+                customInputEl.classList.add('hidden');
+            }
+        }
+
+        // 드롭다운/직접 입력에서 최종 말씀 문자열 추출
+        function getVerseValue(selectEl, customInputEl) {
+            if (!selectEl) return '';
+            if (selectEl.value === '__custom__') {
+                return customInputEl ? customInputEl.value.trim() : '';
+            }
+            return selectEl.value.trim();
+        }
+
+        // 기존 저장된 말씀 문자열을 드롭다운/직접 입력 컨트롤에 반영
+        function setVerseControlValue(selectEl, customInputEl, rawValue) {
+            if (!selectEl) return;
+            const value = String(rawValue || '').trim();
+            if (!value) {
+                selectEl.value = '';
+                if (customInputEl) customInputEl.value = '';
+                syncVerseInputVisibility(selectEl, customInputEl);
+                return;
+            }
+            const hasExactOption = Array.from(selectEl.options).some(opt => opt.value === value);
+            if (hasExactOption) {
+                selectEl.value = value;
+                if (customInputEl) customInputEl.value = '';
+            } else {
+                selectEl.value = '__custom__';
+                if (customInputEl) customInputEl.value = value;
+            }
+            syncVerseInputVisibility(selectEl, customInputEl);
+        }
+
+        // 오늘의 추천 말씀 랜덤 출력 (+ 말씀의 뜻)
+        function renderDailyVerse(avoidSame = true) {
+            if (!dailyVerseText || !dailyVerseRef || !dailyVerseMeaning || !dailyVerseCategory) return;
+            if (BIBLE_VERSES.length === 0) return;
+
+            let idx = Math.floor(Math.random() * BIBLE_VERSES.length);
+            if (avoidSame && BIBLE_VERSES.length > 1 && idx === dailyVerseIndex) {
+                idx = (idx + 1) % BIBLE_VERSES.length;
+            }
+            dailyVerseIndex = idx;
+            const v = BIBLE_VERSES[idx];
+
+            dailyVerseCategory.textContent = `#${v.category}`;
+            dailyVerseText.classList.remove('animate-fade-in');
+            void dailyVerseText.offsetWidth;
+            dailyVerseText.textContent = `"${v.text}"`;
+            dailyVerseText.classList.add('animate-fade-in');
+            dailyVerseRef.textContent = `- ${v.ref}`;
+            dailyVerseMeaning.textContent = v.meaning;
+        }
+
+        // 이미지 파일을 Firestore 무료 한도(1MB)에 안전하게 맞춘 JPEG DataURL로 압축
+        function compressImageToDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                if (!file || !file.type.startsWith('image/')) {
+                    reject(new Error('이미지 파일만 올릴 수 있어요.'));
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('사진을 읽는 중 오류가 발생했어요.'));
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('지원하지 않는 사진 형식이에요. JPG 또는 PNG로 시도해 주세요.'));
+                    img.onload = () => {
+                        try {
+                            const encode = (maxDim, quality) => {
+                                let { width, height } = img;
+                                if (width > maxDim || height > maxDim) {
+                                    if (width >= height) {
+                                        height = Math.round((height * maxDim) / width);
+                                        width = maxDim;
+                                    } else {
+                                        width = Math.round((width * maxDim) / height);
+                                        height = maxDim;
+                                    }
+                                }
+                                const canvas = document.createElement('canvas');
+                                canvas.width = Math.max(1, width);
+                                canvas.height = Math.max(1, height);
+                                const ctx = canvas.getContext('2d');
+                                ctx.fillStyle = '#ffffff';
+                                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                                return canvas.toDataURL('image/jpeg', quality);
+                            };
+
+                            let dataUrl = encode(900, 0.72);
+                            if (dataUrl.length > 650000) dataUrl = encode(720, 0.6);
+                            if (dataUrl.length > 650000) dataUrl = encode(560, 0.5);
+                            if (dataUrl.length > 780000) {
+                                reject(new Error('사진 용량이 너무 커요. 조금 더 작은 사진을 선택해 주세요.'));
+                                return;
+                            }
+                            resolve(dataUrl);
+                        } catch (err) {
+                            reject(new Error('사진 최적화 중 오류가 발생했어요.'));
+                        }
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 사진 미리보기 영역 갱신
+        function updatePhotoPreview(wrapEl, imgEl, statusEl, btnTextEl, dataUrl, defaultBtnText) {
+            if (!wrapEl || !imgEl) return;
+            if (dataUrl) {
+                imgEl.src = dataUrl;
+                wrapEl.classList.remove('hidden');
+                if (statusEl) statusEl.textContent = '사진이 준비되었어요!';
+                if (btnTextEl) btnTextEl.textContent = '다른 사진으로 변경';
+            } else {
+                imgEl.removeAttribute('src');
+                wrapEl.classList.add('hidden');
+                if (statusEl) statusEl.textContent = '';
+                if (btnTextEl) btnTextEl.textContent = defaultBtnText;
+            }
+        }
+
+        // 사진 크게 보기 모달 열기/닫기
+        function openPhotoModal(src, caption = '') {
+            if (!photoModal || !photoModalImg || !src) return;
+            photoModalImg.src = src;
+            if (photoModalCaption) photoModalCaption.textContent = caption;
+            photoModal.classList.remove('hidden');
+            photoModal.classList.add('flex');
+        }
+
+        function closePhotoModal() {
+            if (!photoModal || !photoModalImg) return;
+            photoModal.classList.add('hidden');
+            photoModal.classList.remove('flex');
+            photoModalImg.removeAttribute('src');
+        }
+
+        // 수정 모달 내 작성자 버튼 스타일 갱신
+        function updateEditAuthorButtons() {
+            editAuthorBtns.forEach(btn => {
+                const isSelected = btn.dataset.editAuthor === editingAuthor;
+                if (isSelected) {
+                    if (editingAuthor === 'husband') {
+                        btn.className = 'edit-author-btn flex-1 py-2.5 rounded-xl border-2 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 border-sky-400 bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-500';
+                    } else {
+                        btn.className = 'edit-author-btn flex-1 py-2.5 rounded-xl border-2 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 border-rose-400 bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-500';
+                    }
+                } else {
+                    btn.className = 'edit-author-btn flex-1 py-2.5 rounded-xl border-2 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 border-transparent bg-warm-50 text-warm-600 hover:bg-warm-100 dark:bg-stone-700/50 dark:text-stone-300 dark:hover:bg-stone-700';
+                }
+            });
+        }
+
+        // 수정 모달 내 태그 선택기 렌더링
+        function renderEditTagSelector() {
+            if (!editTagSelector) return;
+            editTagSelector.innerHTML = '';
+            TAGS.forEach(tag => {
+                const isSelected = tag === editingTag;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = `#${tag}`;
+                btn.className = `px-2.5 py-1.5 rounded-xl text-[11px] font-medium transition-all ${
+                    isSelected
+                        ? 'bg-warm-700 text-white dark:bg-warm-500 shadow-sm'
+                        : 'bg-warm-100 text-warm-700 hover:bg-warm-200 dark:bg-stone-700 dark:text-stone-300 dark:hover:bg-stone-600'
+                }`;
+                btn.addEventListener('click', () => {
+                    editingTag = tag;
+                    renderEditTagSelector();
+                });
+                editTagSelector.appendChild(btn);
+            });
+        }
+
+        // 수정 모달 열기/닫기
+        function openEditModal(id) {
+            const entry = entries.find(e => e.id === id);
+            if (!entry || !editModal) return;
+
+            editingId = id;
+            editingAuthor = entry.author === 'wife' ? 'wife' : 'husband';
+            editingTag = TAGS.includes(entry.tag) ? entry.tag : TAGS[0];
+            editingPhotoData = entry.photoData || '';
+
+            updateEditAuthorButtons();
+            renderEditTagSelector();
+            if (editDateInput) editDateInput.value = entry.date || formatDateOffset(0);
+            if (editContentInput) editContentInput.value = entry.content || '';
+            setVerseControlValue(editBibleVerseSelect, editBibleVerseCustom, entry.verse || '');
+            updatePhotoPreview(
+                editPhotoPreviewWrap,
+                editPhotoPreviewImg,
+                editPhotoStatusText,
+                editChoosePhotoBtnText,
+                editingPhotoData,
+                '사진 추가/변경'
+            );
+            if (editPhotoInput) editPhotoInput.value = '';
+
+            editModal.classList.remove('hidden');
+            editModal.classList.add('flex');
+        }
+
+        function closeEditModal() {
+            editingId = null;
+            editingPhotoData = '';
+            if (!editModal) return;
+            editModal.classList.add('hidden');
+            editModal.classList.remove('flex');
+        }
+
         // 타임라인 필터 태그 렌더링
         function renderFilterTags() {
             if (!filterTags) return;
@@ -880,7 +1556,8 @@
             if (entries.length === 0) {
                 graceQuoteText.textContent = '"아직 기록된 감사가 없어요. 첫 번째 감사를 남겨보세요!"';
                 graceQuoteVerse.classList.add('hidden');
-                graceQuoteMeta.textContent = '- 에벤에셀의 하나님을 기억하며';
+                if (graceQuotePhotoWrap) graceQuotePhotoWrap.classList.add('hidden');
+                graceQuoteMeta.textContent = '- 여기까지 도우신 하나님을 기억하며';
                 return;
             }
 
@@ -892,6 +1569,17 @@
 
             const item = entries[idx];
             const authorName = item.author === 'husband' ? '남편' : '아내';
+
+            if (graceQuotePhotoWrap && graceQuotePhoto) {
+                if (item.photoData) {
+                    graceQuotePhoto.src = item.photoData;
+                    graceQuotePhoto.dataset.caption = `${item.date} · ${authorName}의 기록 (#${item.tag})`;
+                    graceQuotePhotoWrap.classList.remove('hidden');
+                } else {
+                    graceQuotePhoto.removeAttribute('src');
+                    graceQuotePhotoWrap.classList.add('hidden');
+                }
+            }
 
             graceQuoteText.classList.remove('animate-fade-in');
             void graceQuoteText.offsetWidth;
@@ -910,7 +1598,7 @@
                 <span>·</span>
                 <span>${authorName}의 기록</span>
                 <span>·</span>
-                <span class="text-warm-700 dark:text-amber-300 font-medium">#${escapeHtml(item.tag)}</span>
+                <span class="text-warm-700 dark:text-emerald-300 font-medium">#${escapeHtml(item.tag)}</span>
             `;
         }
 
@@ -967,28 +1655,39 @@
                 card.className = 'bg-white dark:bg-stone-800 rounded-3xl p-5 shadow-sm border border-warm-200/70 dark:border-stone-700 animate-fade-in space-y-3';
 
                 card.innerHTML = `
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${badgeClass}">
-                                ${authorLabel}
+                    <div class="flex items-start justify-between gap-2 flex-wrap">
+                        <div class="flex items-center flex-wrap gap-1.5 min-w-0">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}">
+                                <i class="fa-solid fa-user text-[9px]"></i> ${authorLabel}
                             </span>
-                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-warm-100 text-warm-700 dark:bg-stone-700 dark:text-stone-300">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-warm-100 text-warm-700 dark:bg-stone-700 dark:text-emerald-200">
                                 #${escapeHtml(item.tag)}
                             </span>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                            <time class="text-xs text-warm-400 dark:text-stone-500">${escapeHtml(item.date)}</time>
+
+                        <div class="flex items-center gap-1 shrink-0 ml-auto">
+                            <time class="text-xs text-warm-400 dark:text-stone-500 mr-0.5">${escapeHtml(item.date)}</time>
+                            ${item.updatedAt ? `<span class="text-[10px] text-warm-400 dark:text-stone-500 mr-0.5">(수정됨)</span>` : ''}
+                            <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}" class="w-8 h-8 rounded-full flex items-center justify-center text-warm-400 hover:text-warm-700 hover:bg-warm-100 dark:text-stone-500 dark:hover:text-emerald-300 dark:hover:bg-stone-700 transition-colors" aria-label="기록 수정" title="기록 수정 (작성자/내용/말씀/사진)">
+                                <i class="fa-regular fa-pen-to-square text-xs"></i>
+                            </button>
                             <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="w-8 h-8 rounded-full flex items-center justify-center text-warm-300 hover:text-rose-500 hover:bg-rose-50 dark:text-stone-600 dark:hover:text-rose-400 dark:hover:bg-rose-900/20 transition-colors" aria-label="기록 삭제" title="기록 삭제">
                                 <i class="fa-regular fa-trash-can text-xs"></i>
                             </button>
                         </div>
                     </div>
 
+                    ${item.photoData ? `
+                        <button type="button" data-action="view-photo" data-id="${escapeHtml(item.id)}" class="block w-full rounded-2xl overflow-hidden border border-warm-200/70 dark:border-stone-700 bg-warm-50 dark:bg-stone-900 focus:outline-none focus:ring-2 focus:ring-warm-400/50" aria-label="사진 크게 보기">
+                            <img src="${escapeHtml(item.photoData)}" alt="감사 기억 사진" loading="lazy" class="w-full max-h-72 object-cover hover:scale-[1.01] transition-transform duration-300">
+                        </button>
+                    ` : ''}
+
                     <p class="text-sm leading-relaxed text-warm-900 dark:text-stone-100 whitespace-pre-wrap break-words">${escapeHtml(item.content)}</p>
 
                     ${item.verse ? `
-                        <div class="bg-warm-50 dark:bg-stone-900/60 rounded-2xl p-3.5 border-l-4 border-warm-400 dark:border-amber-500/70">
-                            <p class="font-serif text-xs text-warm-700 dark:text-amber-200/90 leading-relaxed break-words">
+                        <div class="bg-warm-50 dark:bg-stone-900/60 rounded-2xl p-3.5 border-l-4 border-warm-400 dark:border-emerald-500/70">
+                            <p class="font-serif text-xs text-warm-700 dark:text-emerald-200/90 leading-relaxed break-words">
                                 <i class="fa-solid fa-quote-left text-[10px] mr-1.5 opacity-60"></i>${escapeHtml(item.verse)}
                             </p>
                         </div>
@@ -997,7 +1696,7 @@
                     <div class="pt-2.5 border-t border-warm-100 dark:border-stone-700/70 flex items-center gap-2">
                         <button type="button" data-action="react" data-type="amen" data-id="${escapeHtml(item.id)}" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all active:scale-95 flex items-center gap-1.5 border ${
                             amenCount > 0
-                                ? 'bg-amber-50 border-amber-300 text-amber-700 dark:bg-amber-900/30 dark:border-amber-700 dark:text-amber-300'
+                                ? 'bg-warm-100 border-warm-400 text-warm-800 dark:bg-emerald-900/35 dark:border-emerald-600 dark:text-emerald-300'
                                 : 'bg-warm-50 border-warm-200/80 text-warm-600 hover:bg-warm-100 dark:bg-stone-700/40 dark:border-stone-600 dark:text-stone-300'
                         }">
                             <i class="fa-solid fa-hands-praying"></i> 아멘 <span>${amenCount}</span>
@@ -1426,9 +2125,82 @@
                 });
             });
 
-            // 랜덤 은혜 뽑기 버튼
+            // 맨 윗단 오늘의 추천 말씀 버튼
+            if (refreshDailyVerseBtn) {
+                refreshDailyVerseBtn.addEventListener('click', () => renderDailyVerse(true));
+            }
+            if (useDailyVerseBtn) {
+                useDailyVerseBtn.addEventListener('click', () => {
+                    if (dailyVerseIndex < 0 || !BIBLE_VERSES[dailyVerseIndex]) return;
+                    const chosenValue = formatVerseValue(BIBLE_VERSES[dailyVerseIndex]);
+                    setVerseControlValue(bibleVerseSelect, bibleVerseCustom, chosenValue);
+                    if (gratitudeFormSection) {
+                        gratitudeFormSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                    if (gratitudeContent) {
+                        setTimeout(() => gratitudeContent.focus(), 350);
+                    }
+                    showToast('추천 말씀을 작성 칸에 담아드렸어요!');
+                });
+            }
+
+            // 말씀 드롭다운 변경 -> 직접 입력칸 토글
+            if (bibleVerseSelect) {
+                bibleVerseSelect.addEventListener('change', () => {
+                    syncVerseInputVisibility(bibleVerseSelect, bibleVerseCustom);
+                    if (bibleVerseSelect.value === '__custom__' && bibleVerseCustom) {
+                        bibleVerseCustom.focus();
+                    }
+                });
+            }
+            if (editBibleVerseSelect) {
+                editBibleVerseSelect.addEventListener('change', () => {
+                    syncVerseInputVisibility(editBibleVerseSelect, editBibleVerseCustom);
+                    if (editBibleVerseSelect.value === '__custom__' && editBibleVerseCustom) {
+                        editBibleVerseCustom.focus();
+                    }
+                });
+            }
+
+            // 작성 폼 사진 선택/압축/삭제
+            if (choosePhotoBtn && gratitudePhotoInput) {
+                choosePhotoBtn.addEventListener('click', () => gratitudePhotoInput.click());
+                gratitudePhotoInput.addEventListener('change', async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (photoStatusText) photoStatusText.textContent = '사진을 예쁘게 정리하는 중...';
+                    choosePhotoBtn.disabled = true;
+                    try {
+                        currentPhotoData = await compressImageToDataUrl(file);
+                        updatePhotoPreview(photoPreviewWrap, photoPreviewImg, photoStatusText, choosePhotoBtnText, currentPhotoData, '사진 선택하기');
+                    } catch (err) {
+                        currentPhotoData = '';
+                        updatePhotoPreview(photoPreviewWrap, photoPreviewImg, photoStatusText, choosePhotoBtnText, '', '사진 선택하기');
+                        showToast(err?.message || '사진을 불러오지 못했어요.');
+                    } finally {
+                        choosePhotoBtn.disabled = false;
+                        gratitudePhotoInput.value = '';
+                    }
+                });
+            }
+            if (removePhotoBtn) {
+                removePhotoBtn.addEventListener('click', () => {
+                    currentPhotoData = '';
+                    if (gratitudePhotoInput) gratitudePhotoInput.value = '';
+                    updatePhotoPreview(photoPreviewWrap, photoPreviewImg, photoStatusText, choosePhotoBtnText, '', '사진 선택하기');
+                });
+            }
+
+            // 랜덤 은혜 뽑기 버튼 및 사진 크게 보기
             if (randomGraceBtn) {
                 randomGraceBtn.addEventListener('click', showRandomGrace);
+            }
+            if (graceQuotePhoto) {
+                graceQuotePhoto.addEventListener('click', () => {
+                    if (graceQuotePhoto.getAttribute('src')) {
+                        openPhotoModal(graceQuotePhoto.src, graceQuotePhoto.dataset.caption || '');
+                    }
+                });
             }
 
             // 실시간 검색
@@ -1439,7 +2211,7 @@
                 });
             }
 
-            // 타임라인 버튼 이벤트 위임 (리액션 / 삭제 / 예시 채우기)
+            // 타임라인 버튼 이벤트 위임 (리액션 / 수정 / 삭제 / 사진 보기 / 예시 채우기)
             if (timelineList) {
                 timelineList.addEventListener('click', (e) => {
                     const targetBtn = e.target.closest('button[data-action]');
@@ -1450,11 +2222,110 @@
 
                     if (action === 'react') {
                         handleReaction(id, targetBtn.dataset.type);
+                    } else if (action === 'edit') {
+                        openEditModal(id);
+                    } else if (action === 'view-photo') {
+                        const item = entries.find(entry => entry.id === id);
+                        if (item && item.photoData) {
+                            const authorName = item.author === 'husband' ? '남편' : '아내';
+                            openPhotoModal(item.photoData, `${item.date} · ${authorName}의 기록 (#${item.tag})`);
+                        }
                     } else if (action === 'delete') {
                         openDeleteModal(id);
                     } else if (action === 'seed-samples') {
                         seedSamples();
                     }
+                });
+            }
+
+            // 수정 모달 제어 및 저장
+            if (closeEditModalBtn) closeEditModalBtn.addEventListener('click', closeEditModal);
+            if (cancelEditBtn) cancelEditBtn.addEventListener('click', closeEditModal);
+            if (editModal) {
+                editModal.addEventListener('click', (e) => {
+                    if (e.target === editModal) closeEditModal();
+                });
+            }
+            editAuthorBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    editingAuthor = btn.dataset.editAuthor;
+                    updateEditAuthorButtons();
+                });
+            });
+            if (editChoosePhotoBtn && editPhotoInput) {
+                editChoosePhotoBtn.addEventListener('click', () => editPhotoInput.click());
+                editPhotoInput.addEventListener('change', async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    if (editPhotoStatusText) editPhotoStatusText.textContent = '사진을 예쁘게 정리하는 중...';
+                    editChoosePhotoBtn.disabled = true;
+                    try {
+                        editingPhotoData = await compressImageToDataUrl(file);
+                        updatePhotoPreview(editPhotoPreviewWrap, editPhotoPreviewImg, editPhotoStatusText, editChoosePhotoBtnText, editingPhotoData, '사진 추가/변경');
+                    } catch (err) {
+                        showToast(err?.message || '사진을 불러오지 못했어요.');
+                        if (editPhotoStatusText) editPhotoStatusText.textContent = '';
+                    } finally {
+                        editChoosePhotoBtn.disabled = false;
+                        editPhotoInput.value = '';
+                    }
+                });
+            }
+            if (editRemovePhotoBtn) {
+                editRemovePhotoBtn.addEventListener('click', () => {
+                    editingPhotoData = '';
+                    if (editPhotoInput) editPhotoInput.value = '';
+                    updatePhotoPreview(editPhotoPreviewWrap, editPhotoPreviewImg, editPhotoStatusText, editChoosePhotoBtnText, '', '사진 추가/변경');
+                });
+            }
+            if (editForm) {
+                editForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    if (!editingId) return;
+
+                    const content = editContentInput ? editContentInput.value.trim() : '';
+                    if (!content) {
+                        showToast('감사한 내용을 입력해 주세요.');
+                        return;
+                    }
+
+                    const updatedFields = {
+                        author: editingAuthor,
+                        date: (editDateInput && editDateInput.value) ? editDateInput.value : formatDateOffset(0),
+                        tag: editingTag,
+                        content: content,
+                        verse: getVerseValue(editBibleVerseSelect, editBibleVerseCustom),
+                        photoData: editingPhotoData || '',
+                        updatedAt: Date.now()
+                    };
+
+                    if (saveEditBtn) saveEditBtn.disabled = true;
+                    try {
+                        if (isCloudMode && db && currentUser && firestoreApi) {
+                            const docRef = firestoreApi.doc(db, 'artifacts', appId, 'public', 'data', 'gratitude_entries', editingId);
+                            await firestoreApi.updateDoc(docRef, updatedFields);
+                        } else {
+                            const target = entries.find(item => item.id === editingId);
+                            if (target) Object.assign(target, updatedFields);
+                            renderTimeline();
+                            showRandomGrace();
+                        }
+                        closeEditModal();
+                        showToast('감사 기록이 수정되었어요!');
+                    } catch (err) {
+                        console.warn('수정 오류:', err);
+                        showToast('수정 중 오류가 발생했어요. 다시 시도해 주세요.');
+                    } finally {
+                        if (saveEditBtn) saveEditBtn.disabled = false;
+                    }
+                });
+            }
+
+            // 사진 크게 보기 모달 닫기
+            if (closePhotoModalBtn) closePhotoModalBtn.addEventListener('click', closePhotoModal);
+            if (photoModal) {
+                photoModal.addEventListener('click', (e) => {
+                    if (e.target === photoModal) closePhotoModal();
                 });
             }
 
@@ -1476,8 +2347,10 @@
             }
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
-                    if (deleteModal && !deleteModal.classList.contains('hidden')) closeDeleteModal();
-                    if (lockSettingsModal && !lockSettingsModal.classList.contains('hidden')) closeLockSettingsModal();
+                    if (photoModal && !photoModal.classList.contains('hidden')) closePhotoModal();
+                    else if (editModal && !editModal.classList.contains('hidden')) closeEditModal();
+                    else if (deleteModal && !deleteModal.classList.contains('hidden')) closeDeleteModal();
+                    else if (lockSettingsModal && !lockSettingsModal.classList.contains('hidden')) closeLockSettingsModal();
                 }
             });
 
@@ -1492,7 +2365,7 @@
                     }
 
                     const dateStr = (gratitudeDate && gratitudeDate.value) ? gratitudeDate.value : formatDateOffset(0);
-                    const verseStr = bibleVerse ? bibleVerse.value.trim() : '';
+                    const verseStr = getVerseValue(bibleVerseSelect, bibleVerseCustom);
 
                     const newEntry = {
                         date: dateStr,
@@ -1501,6 +2374,7 @@
                         tag: selectedTag,
                         content: content,
                         verse: verseStr,
+                        photoData: currentPhotoData || '',
                         amenCount: 0,
                         heartCount: 0
                     };
@@ -1522,7 +2396,10 @@
                         }
 
                         if (gratitudeContent) gratitudeContent.value = '';
-                        if (bibleVerse) bibleVerse.value = '';
+                        setVerseControlValue(bibleVerseSelect, bibleVerseCustom, '');
+                        currentPhotoData = '';
+                        if (gratitudePhotoInput) gratitudePhotoInput.value = '';
+                        updatePhotoPreview(photoPreviewWrap, photoPreviewImg, photoStatusText, choosePhotoBtnText, '', '사진 선택하기');
                         activeFilter = '전체';
                         searchQuery = '';
                         if (searchInput) searchInput.value = '';
@@ -1547,6 +2424,9 @@
             if (gratitudeDate) {
                 gratitudeDate.value = formatDateOffset(0);
             }
+            populateVerseSelect(bibleVerseSelect);
+            populateVerseSelect(editBibleVerseSelect);
+            renderDailyVerse(false);
             updateThemeIcon();
             updateLoginRoleButtons();
             updateHeaderRoleText();
