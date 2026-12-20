@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>에벤에셀 - 부부 감사 일기</title>
+
+    <!-- Tailwind CSS CDN 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // 따뜻한 베이지/아이보리 톤 팔레트 및 다크모드 설정
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'Inter', 'system-ui', 'sans-serif'],
+                        serif: ['"Gowun Batang"', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        warm: {
+                            50: '#faf8f5',
+                            100: '#f3eee7',
+                            200: '#e6dccf',
+                            300: '#d5c4ae',
+                            400: '#bfa588',
+                            500: '#a88766',
+                            600: '#8f6d4f',
+                            700: '#74563f',
+                            800: '#5e4635',
+                            900: '#49372a',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- 구글 웹폰트 (Noto Sans KR, Gowun Batang) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome 아이콘 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        /* 부드러운 카드 등장 및 리액션 애니메이션 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+
+        /* 가로 태그 필터 스크롤바 숨김 처리 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 터치 반응성 개선 */
+        button, input, textarea {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 비밀번호 오류 시 흔들림 애니메이션 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-warm-50 text-warm-900 dark:bg-stone-900 dark:text-stone-100 font-sans min-h-screen overflow-x-hidden transition-colors duration-300">
+
+    <!-- 부부 전용 비밀번호 잠금 화면 -->
+    <div id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-warm-50 via-amber-50/60 to-warm-100 dark:from-stone-950 dark:via-stone-900 dark:to-warm-900/40 px-4 py-8 overflow-y-auto">
+        <!-- 잠금 화면 우측 상단 다크모드 토글 -->
+        <button id="lockThemeToggle" type="button" class="fixed top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center text-warm-700 dark:text-amber-300 bg-white/70 dark:bg-stone-800/70 border border-warm-200/70 dark:border-stone-700 hover:bg-white dark:hover:bg-stone-800 transition-colors shadow-sm" aria-label="화면 테마 변경" title="라이트/다크 모드 전환">
+            <i id="lockThemeIcon" class="fa-solid fa-moon text-base"></i>
+        </button>
+
+        <div id="lockCard" class="w-full max-w-sm bg-white/95 dark:bg-stone-800/95 backdrop-blur-md rounded-3xl p-6 sm:p-7 shadow-xl border border-warm-200/80 dark:border-stone-700 space-y-5 animate-fade-in">
+            <!-- 로고 및 인사말 -->
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-amber-200 to-warm-300 dark:from-amber-700/70 dark:to-warm-800 flex items-center justify-center text-warm-800 dark:text-amber-100 shadow-sm">
+                    <i class="fa-solid fa-lock text-xl"></i>
+                </div>
+                <h1 class="font-serif font-bold text-2xl text-warm-900 dark:text-stone-100">에벤에셀</h1>
+                <p class="text-xs text-warm-500 dark:text-stone-400">우리 부부만의 소중한 감사 기록 공간</p>
+            </div>
+
+            <form id="unlockForm" class="space-y-4">
+                <!-- 접속자 선택 (남편 / 아내) -->
+                <div>
+                    <label class="block text-xs font-medium text-warm-600 dark:text-stone-400 mb-2">누가 접속하시나요?</label>
+                    <div class="flex gap-2.5">
+                        <button type="button" data-login-role="husband" class="login-role-btn flex-1 py-2.5 rounded-xl border-2 text-sm font-medium transition-all flex items-center justify-center gap-2 border-sky-400 bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-500">
+                            <i class="fa-solid fa-user text-xs"></i> 남편
+                        </button>
+                        <button type="button" data-login-role="wife" class="login-role-btn flex-1 py-2.5 rounded-xl border-2 text-sm font-medium transition-all flex items-center justify-center gap-2 border-transparent bg-warm-50 text-warm-600 hover:bg-warm-100 dark:bg-stone-700/50 dark:text-stone-400 dark:hover:bg-stone-700">
+                            <i class="fa-solid fa-user text-xs"></i> 아내
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 비밀번호 입력 -->
+                <div>
+                    <label for="lockPasswordInput" class="block text-xs font-medium text-warm-600 dark:text-stone-400 mb-1.5">부부 전용 비밀번호</label>
+                    <div class="relative">
+                        <input id="lockPasswordInput" type="password" inputmode="text" autocomplete="off" placeholder="비밀번호를 입력해 주세요" class="w-full pl-4 pr-11 py-3 rounded-2xl bg-warm-50 dark:bg-stone-900/60 border border-warm-200 dark:border-stone-700 text-sm text-warm-900 dark:text-stone-100 placeholder:text-warm-400 dark:placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-warm-400/50 focus:border-warm-400 transition-all">
+                        <button id="toggleLockPwVisibility" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-warm-400 hover:text-warm-700 dark:text-stone-500 dark:hover:text-stone-300 transition-colors" aria-label="비밀번호 보기/숨기기">
+                            <i id="lockPwIcon" class="fa-regular fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                    <p id="lockErrorMsg" class="hidden mt-1.5 text-xs text-rose-500 dark:text-rose-400 font-medium"></p>
+                    <p id="lockHintText" class="mt-2 text-[11px] text-warm-500 dark:text-stone-400 leading-relaxed text-center">
+                        기본 비밀번호: <strong class="text-warm-700 dark:text-amber-300">1004</strong> (접속 후 상단 자물쇠 버튼에서 변경 가능)
+                    </p>
+                </div>
+
+                <!-- 잠금 해제 버튼 -->
+                <button id="unlockBtn" type="submit" class="w-full py-3 rounded-2xl bg-warm-700 hover:bg-warm-800 dark:bg-warm-500 dark:hover:bg-warm-400 text-white font-semibold text-sm shadow-sm transition-all active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-60">
+                    <i class="fa-solid fa-key text-xs"></i> 우리 공간 열기
+                </button>
+            </form>
+
+            <!-- 하단 연결 상태 표시 -->
+            <div class="pt-3 border-t border-warm-100 dark:border-stone-700/70 text-center">
+                <span id="lockSyncHint" class="inline-flex items-center justify-center gap-1.5 text-[11px] text-warm-500 dark:text-stone-400 leading-snug">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span> 연결 상태 확인 중...
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 상단 고정 헤더 -->
+    <header id="appHeader" class="hidden sticky top-0 z-30 bg-warm-50/85 dark:bg-stone-900/85 backdrop-blur-md border-b border-warm-200/70 dark:border-stone-800">
+        <div class="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <!-- 앱 로고 및 타이틀 -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-200 to-warm-300 dark:from-amber-700/60 dark:to-warm-800 flex items-center justify-center text-warm-800 dark:text-amber-100 shadow-sm shrink-0">
+                    <i class="fa-solid fa-seedling text-base"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-serif font-bold text-lg leading-tight text-warm-900 dark:text-stone-100 truncate">에벤에셀</h1>
+                    <p id="headerSubtitle" class="text-[11px] text-warm-500 dark:text-stone-400 leading-tight truncate">부부 감사 일기</p>
+                </div>
+            </div>
+
+            <!-- 상태 배지, 잠금 설정 및 다크모드 토글 -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <span id="syncStatus" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-warm-100 text-warm-700 dark:bg-stone-800 dark:text-stone-300 border border-warm-200/60 dark:border-stone-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> 연결 중...
+                </span>
+                <button id="openLockSettingsBtn" type="button" class="w-10 h-10 rounded-full flex items-center justify-center text-warm-700 dark:text-stone-300 hover:bg-warm-100 dark:hover:bg-stone-800 transition-colors" aria-label="잠금 및 비밀번호 설정" title="접속자 전환 / 비밀번호 변경 / 잠그기">
+                    <i class="fa-solid fa-lock text-sm"></i>
+                </button>
+                <button id="themeToggle" type="button" class="w-10 h-10 rounded-full flex items-center justify-center text-warm-700 dark:text-amber-300 hover:bg-warm-100 dark:hover:bg-stone-800 transition-colors" aria-label="화면 테마 변경" title="라이트/다크 모드 전환">
+                    <i id="themeIcon" class="fa-solid fa-moon text-base"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main id="appMain" class="hidden max-w-2xl mx-auto px-4 py-6 pb-20 space-y-6">
+
+        <!-- 1. 마음의 쉼터 (랜덤 은혜 뽑기) -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-amber-50 via-warm-100 to-orange-50/70 dark:from-stone-800 dark:via-warm-900/40 dark:to-stone-800 border border-amber-200/70 dark:border-amber-800/40 p-5 sm:p-6 shadow-sm space-y-3.5">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-8 h-8 rounded-xl bg-amber-200/70 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-sun text-sm"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <h2 class="font-serif font-bold text-sm sm:text-base text-warm-900 dark:text-stone-100">마음의 쉼터 · 다시 기억하기</h2>
+                        <p class="text-[11px] text-warm-600 dark:text-stone-400">지치는 날, 지나온 은혜를 꺼내어 보세요</p>
+                    </div>
+                </div>
+                <button id="randomGraceBtn" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white/90 hover:bg-white text-warm-800 dark:bg-stone-700/80 dark:hover:bg-stone-700 dark:text-amber-200 border border-warm-200/80 dark:border-stone-600 shadow-sm transition-all active:scale-95">
+                    <i class="fa-solid fa-shuffle text-[10px]"></i> 다른 은혜 보기
+                </button>
+            </div>
+
+            <div class="bg-white/70 dark:bg-stone-900/40 rounded-2xl p-4 space-y-2.5 border border-white/80 dark:border-stone-700/50">
+                <p id="graceQuoteText" class="font-serif text-sm sm:text-[15px] leading-relaxed text-warm-900 dark:text-stone-100 break-words">"잠시 후 우리 부부의 소중한 은혜가 떠오릅니다..."</p>
+                <p id="graceQuoteVerse" class="hidden font-serif text-xs leading-relaxed text-amber-800 dark:text-amber-200/90 bg-amber-50/80 dark:bg-amber-950/30 rounded-xl px-3 py-2 border-l-2 border-amber-400 break-words"></p>
+                <div id="graceQuoteMeta" class="flex items-center flex-wrap gap-1.5 text-[11px] text-warm-500 dark:text-stone-400">- 에벤에셀의 하나님을 기억하며</div>
+            </div>
+        </section>
+
+        <!-- 2. 오늘의 감사 기록하기 -->
+        <section class="bg-white dark:bg-stone-800 rounded-3xl p-5 sm:p-6 shadow-sm border border-warm-200/70 dark:border-stone-700 space-y-4">
+            <h2 class="font-serif font-bold text-base text-warm-900 dark:text-stone-100 flex items-center gap-2">
+                <i class="fa-solid fa-pen-nib text-warm-500 dark:text-amber-400 text-sm"></i>
+                오늘의 감사 기록하기
+            </h2>
+
+            <form id="gratitudeForm" class="space-y-4">
+                <!-- 작성자 및 날짜 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-warm-600 dark:text-stone-400 mb-1.5">작성자</label>
+                        <div class="flex gap-2">
+                            <button type="button" data-author="husband" class="author-btn flex-1 py-2.5 rounded-xl border-2 text-sm font-medium transition-all flex items-center justify-center gap-2 border-sky-400 bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-500">
+                                <i class="fa-solid fa-user text-xs"></i> 남편
+                            </button>
+                            <button type="button" data-author="wife" class="author-btn flex-1 py-2.5 rounded-xl border-2 text-sm font-medium transition-all flex items-center justify-center gap-2 border-transparent bg-warm-50 text-warm-600 hover:bg-warm-100 dark:bg-stone-700/50 dark:text-stone-400 dark:hover:bg-stone-700">
+                                <i class="fa-solid fa-user text-xs"></i> 아내
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="gratitudeDate" class="block text-xs font-medium text-warm-600 dark:text-stone-400 mb-1.5">날짜</label>
+                        <input id="gratitudeDate" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-warm-50 dark:bg-stone-900/60 border border-warm-200 dark:border-stone-700 text-sm text-warm-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-warm-400/50 transition-all">
+                    </div>
+                </div>
+
+                <!-- 주제 태그 선택 -->
+                <div>
+                    <label class="block text-xs font-medium text-warm-600 dark:text-stone-400 mb-1.5">주제 태그</label>
+                    <div id="tagSelector" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- 감사 내용 입력 -->
+                <div>
+                    <label for="gratitudeContent" class="block text-xs font-medium text-warm-600 dark:text-stone-400 mb-1.5">오늘 감사했던 일</label>
+                    <textarea id="gratitudeContent" rows="3" placeholder="작은 일도 좋아요. 오늘 경험한 하나님의 은혜와 감사를 기록해 보세요..." class="w-full px-4 py-3 rounded-2xl bg-warm-50 dark:bg-stone-900/60 border border-warm-200 dark:border-stone-700 text-sm text-warm-900 dark:text-stone-100 placeholder:text-warm-400 dark:placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-warm-400/50 resize-none transition-all"></textarea>
+                </div>
+
+                <!-- 말씀 한 구절 (선택) -->
+                <div>
+                    <label for="bibleVerse" class="block text-xs font-medium text-warm-600 dark:text-stone-400 mb-1.5">함께 기억할 말씀 한 구절 <span class="text-warm-400 dark:text-stone-500 font-normal">(선택)</span></label>
+                    <input id="bibleVerse" type="text" placeholder="예: 데살로니가전서 5:18 - 범사에 감사하라" class="w-full px-4 py-2.5 rounded-2xl bg-warm-50 dark:bg-stone-900/60 border border-warm-200 dark:border-stone-700 text-sm text-warm-900 dark:text-stone-100 placeholder:text-warm-400 dark:placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-warm-400/50 transition-all">
+                </div>
+
+                <!-- 저장 버튼 -->
+                <button id="submitBtn" type="submit" class="w-full py-3 rounded-2xl bg-warm-700 hover:bg-warm-800 dark:bg-warm-500 dark:hover:bg-warm-400 text-white font-semibold text-sm shadow-sm transition-all active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-60">
+                    <i class="fa-solid fa-heart text-xs"></i> 감사 기록 저장하기
+                </button>
+            </form>
+        </section>
+
+        <!-- 3. 함께 쌓아온 감사 타임라인 -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between gap-2 px-1">
+                <h2 class="font-serif font-bold text-base text-warm-900 dark:text-stone-100 flex items-center gap-2">
+                    <i class="fa-solid fa-book-open text-warm-500 dark:text-amber-400 text-sm"></i>
+                    함께 쌓아온 감사
+                </h2>
+                <span id="totalCount" class="text-xs font-medium px-2.5 py-1 rounded-full bg-warm-100 text-warm-700 dark:bg-stone-800 dark:text-stone-300">총 0개</span>
+            </div>
+
+            <!-- 키워드 검색창 -->
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-warm-400 dark:text-stone-500 text-xs pointer-events-none"></i>
+                <input id="searchInput" type="search" placeholder="기억하고 싶은 단어나 말씀 구절로 찾아보세요..." class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-white dark:bg-stone-800 border border-warm-200/80 dark:border-stone-700 text-sm text-warm-900 dark:text-stone-100 placeholder:text-warm-400 dark:placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-warm-400/50 transition-all">
+            </div>
+
+            <!-- 주제별 필터 태그 -->
+            <div id="filterTags" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+            <!-- 감사 카드 목록 -->
+            <div id="timelineList" class="space-y-3.5"></div>
+        </section>
+    </main>
+
+    <!-- 삭제 확인 모달 (브라우저 confirm 대신 사용) -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-sm px-4" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+        <div class="w-full max-w-xs bg-white dark:bg-stone-800 rounded-3xl p-6 shadow-xl border border-warm-200 dark:border-stone-700 space-y-4 animate-fade-in">
+            <div class="text-center space-y-1.5">
+                <div class="w-11 h-11 mx-auto rounded-full bg-rose-50 dark:bg-rose-900/30 text-rose-500 flex items-center justify-center mb-2">
+                    <i class="fa-regular fa-trash-can text-lg"></i>
+                </div>
+                <h3 id="deleteModalTitle" class="font-bold text-base text-warm-900 dark:text-stone-100">이 기록을 삭제할까요?</h3>
+                <p class="text-xs text-warm-500 dark:text-stone-400 leading-relaxed">삭제한 감사 기록은 다시 되돌릴 수 없어요.</p>
+            </div>
+            <div class="flex gap-2.5 pt-1">
+                <button id="cancelDeleteBtn" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-warm-100 hover:bg-warm-200 text-warm-700 dark:bg-stone-700 dark:hover:bg-stone-600 dark:text-stone-200 transition-colors">
+                    취소
+                </button>
+                <button id="confirmDeleteBtn" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white transition-colors">
+                    삭제하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 잠금 및 비밀번호 설정 모달 -->
+    <div id="lockSettingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-sm px-4 py-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="lockSettingsTitle">
+        <div class="w-full max-w-sm bg-white dark:bg-stone-800 rounded-3xl p-6 shadow-xl border border-warm-200 dark:border-stone-700 space-y-5 animate-fade-in">
+            <div class="flex items-center justify-between gap-2">
+                <h3 id="lockSettingsTitle" class="font-serif font-bold text-base text-warm-900 dark:text-stone-100 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-heart text-warm-600 dark:text-amber-400"></i>
+                    접속 및 비밀번호 설정
+                </h3>
+                <button id="closeLockSettingsBtn" type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-warm-400 hover:bg-warm-100 dark:hover:bg-stone-700 transition-colors" aria-label="닫기">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <!-- 현재 접속자 전환 -->
+            <div class="space-y-2">
+                <p class="text-xs font-medium text-warm-600 dark:text-stone-400">현재 접속자 전환</p>
+                <div class="flex gap-2.5">
+                    <button type="button" data-switch-role="husband" class="switch-role-btn flex-1 py-2.5 rounded-xl border-2 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 border-transparent bg-warm-50 text-warm-600 dark:bg-stone-700/50 dark:text-stone-300">
+                        <i class="fa-solid fa-user"></i> 남편으로 전환
+                    </button>
+                    <button type="button" data-switch-role="wife" class="switch-role-btn flex-1 py-2.5 rounded-xl border-2 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 border-transparent bg-warm-50 text-warm-600 dark:bg-stone-700/50 dark:text-stone-300">
+                        <i class="fa-solid fa-user"></i> 아내로 전환
+                    </button>
+                </div>
+            </div>
+
+            <!-- 비밀번호 변경 폼 -->
+            <form id="changePasswordForm" class="space-y-3 pt-4 border-t border-warm-100 dark:border-stone-700">
+                <p class="text-xs font-medium text-warm-600 dark:text-stone-400">부부 전용 비밀번호 변경</p>
+                <input id="currentPwInput" type="password" autocomplete="off" placeholder="현재 비밀번호 (초기값: 1004)" class="w-full px-3.5 py-2.5 rounded-xl bg-warm-50 dark:bg-stone-900/60 border border-warm-200 dark:border-stone-700 text-xs text-warm-900 dark:text-stone-100 placeholder:text-warm-400 dark:placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-warm-400/50">
+                <input id="newPwInput" type="password" autocomplete="off" placeholder="새 비밀번호 (4자 이상)" class="w-full px-3.5 py-2.5 rounded-xl bg-warm-50 dark:bg-stone-900/60 border border-warm-200 dark:border-stone-700 text-xs text-warm-900 dark:text-stone-100 placeholder:text-warm-400 dark:placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-warm-400/50">
+                <input id="confirmNewPwInput" type="password" autocomplete="off" placeholder="새 비밀번호 다시 입력" class="w-full px-3.5 py-2.5 rounded-xl bg-warm-50 dark:bg-stone-900/60 border border-warm-200 dark:border-stone-700 text-xs text-warm-900 dark:text-stone-100 placeholder:text-warm-400 dark:placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-warm-400/50">
+                <p id="changePwErrorMsg" class="hidden text-xs text-rose-500 dark:text-rose-400 font-medium"></p>
+                <button id="saveNewPwBtn" type="submit" class="w-full py-2.5 rounded-xl bg-warm-700 hover:bg-warm-800 dark:bg-warm-500 dark:hover:bg-warm-400 text-white text-xs font-semibold transition-colors disabled:opacity-60">
+                    비밀번호 변경하기
+                </button>
+            </form>
+
+            <!-- 지금 바로 잠그기 -->
+            <div class="pt-3 border-t border-warm-100 dark:border-stone-700">
+                <button id="lockNowBtn" type="button" class="w-full py-2.5 rounded-xl bg-warm-100 hover:bg-warm-200 text-warm-800 dark:bg-stone-700 dark:hover:bg-stone-600 dark:text-stone-100 text-xs font-semibold transition-colors flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-lock text-[11px]"></i> 지금 화면 잠그기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 (브라우저 alert 대신 사용) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-warm-900/95 dark:bg-stone-100 text-white dark:text-stone-900 text-xs font-medium shadow-lg flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2 pointer-events-none whitespace-nowrap">
+        <i class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toastMsg">알림 메시지</span>
+    </div>
+
+    <!-- 앱 스크립트 -->
+    <script type="module">
+        // ============================================================
+        // [외부 무료 배포 시 설정하는 곳]
+        // deploy_guide.md 안내에 따라 복사한 설정 객체를 null 대신 붙여넣어 주세요.
+        // ============================================================
+        const DEPLOY_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyC7TUcdVHK6PP-EaLsriaSrbz29Aye05_8",
+            authDomain: "thanksgiving-7d0d4.firebaseapp.com",
+            projectId: "thanksgiving-7d0d4",
+            storageBucket: "thanksgiving-7d0d4.firebasestorage.app",
+            messagingSenderId: "709925841694",
+            appId: "1:709925841694:web:dd1ae3ba18e5348e3df70f"
+        };
+        const DEPLOY_APP_ID = 'ebenezer-couple-app';
+
+        // 비밀번호 초기값 (비밀번호를 아직 바꾸지 않았을 때 사용)
+        const DEFAULT_PASSCODE = '1004';
+        const PASSCODE_SALT = 'ebenezer-couple-lock-v1';
+
+        // 기본 주제 태그 목록
+        const TAGS = ['가정', '자녀', '재정', '건강', '직장', '관계', '응답', '일상'];
+
+        // 예시 감사 데이터 (체험/예시 채우기 용도)
+        const SAMPLE_ENTRIES = [
+            {
+                date: formatDateOffset(-2),
+                createdAt: Date.now() - 1000 * 60 * 60 * 48,
+                author: 'husband',
+                tag: '응답',
+                content: '이번 달 예상치 못한 지출 때문에 마음이 무거웠는데, 오늘 뜻밖의 좋은 일과 함께 필요한 부분이 딱 채워졌습니다. 먼저 그의 나라와 의를 구하라는 말씀이 떠오르네요.',
+                verse: '마태복음 6:33 - 그런즉 너희는 먼저 그의 나라와 그의 의를 구하라',
+                amenCount: 2,
+                heartCount: 1
+            },
+            {
+                date: formatDateOffset(-1),
+                createdAt: Date.now() - 1000 * 60 * 60 * 24,
+                author: 'wife',
+                tag: '가정',
+                content: '퇴근하고 지친 몸으로 들어왔는데 서로 말없이 안아주고 따뜻한 밥 한 끼 나눌 수 있어서 참 감사했습니다. 우리 집이 가장 안전한 쉼터임에 감사합니다.',
+                verse: '전도서 4:9 - 두 사람이 한 사람보다 나음은 그들이 수고함으로 좋은 상을 얻을 것임이라',
+                amenCount: 1,
+                heartCount: 3
+            },
+            {
+                date: formatDateOffset(0),
+                createdAt: Date.now() - 1000 * 60 * 30,
+                author: 'husband',
+                tag: '일상',
+                content: '아침 출근길 하늘이 너무 맑고 예뻤습니다. 오늘 하루도 우리 부부에게 새 호흡과 소망을 주셔서 감사합니다.',
+                verse: '예레미야애가 3:23 - 이것들이 아침마다 새로우니 주의 성실하심이 크시도소이다',
+                amenCount: 1,
+                heartCount: 1
+            }
+        ];
+
+        // 앱 상태
+        let selectedAuthor = 'husband';
+        let selectedTag = '가정';
+        let activeFilter = '전체';
+        let searchQuery = '';
+        let entries = [];
+        let lastRandomIndex = -1;
+        let pendingDeleteId = null;
+        let toastTimer = null;
+
+        // 잠금 및 접속자 상태
+        let isUnlocked = false;
+        let selectedLoginRole = 'husband';
+        let currentMember = 'husband';
+        let storedPasswordHash = null;
+        let isDefaultPassword = true;
+        let lockConfigLoaded = false;
+        let lockReadyResolvers = [];
+
+        // 실시간 클라우드 연결 상태 (안전한 동적 로드 방식)
+        let isCloudMode = false;
+        let cloudFallbackActivated = false;
+        let db = null;
+        let currentUser = null;
+        let firestoreApi = null;
+        let appId = (DEPLOY_FIREBASE_CONFIG && DEPLOY_APP_ID)
+            ? DEPLOY_APP_ID
+            : (typeof __app_id !== 'undefined' ? __app_id : DEPLOY_APP_ID);
+        let unsubscribe = null;
+        let unsubscribeLock = null;
+
+        // DOM 요소 참조
+        const lockScreen = document.getElementById('lockScreen');
+        const lockCard = document.getElementById('lockCard');
+        const lockThemeToggle = document.getElementById('lockThemeToggle');
+        const lockThemeIcon = document.getElementById('lockThemeIcon');
+        const unlockForm = document.getElementById('unlockForm');
+        const loginRoleBtns = document.querySelectorAll('.login-role-btn');
+        const lockPasswordInput = document.getElementById('lockPasswordInput');
+        const toggleLockPwVisibility = document.getElementById('toggleLockPwVisibility');
+        const lockPwIcon = document.getElementById('lockPwIcon');
+        const lockErrorMsg = document.getElementById('lockErrorMsg');
+        const lockHintText = document.getElementById('lockHintText');
+        const unlockBtn = document.getElementById('unlockBtn');
+        const lockSyncHint = document.getElementById('lockSyncHint');
+        const appHeader = document.getElementById('appHeader');
+        const headerSubtitle = document.getElementById('headerSubtitle');
+        const appMain = document.getElementById('appMain');
+        const openLockSettingsBtn = document.getElementById('openLockSettingsBtn');
+        const lockSettingsModal = document.getElementById('lockSettingsModal');
+        const closeLockSettingsBtn = document.getElementById('closeLockSettingsBtn');
+        const switchRoleBtns = document.querySelectorAll('.switch-role-btn');
+        const changePasswordForm = document.getElementById('changePasswordForm');
+        const currentPwInput = document.getElementById('currentPwInput');
+        const newPwInput = document.getElementById('newPwInput');
+        const confirmNewPwInput = document.getElementById('confirmNewPwInput');
+        const changePwErrorMsg = document.getElementById('changePwErrorMsg');
+        const saveNewPwBtn = document.getElementById('saveNewPwBtn');
+        const lockNowBtn = document.getElementById('lockNowBtn');
+        const syncStatus = document.getElementById('syncStatus');
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const randomGraceBtn = document.getElementById('randomGraceBtn');
+        const graceQuoteText = document.getElementById('graceQuoteText');
+        const graceQuoteVerse = document.getElementById('graceQuoteVerse');
+        const graceQuoteMeta = document.getElementById('graceQuoteMeta');
+        const gratitudeForm = document.getElementById('gratitudeForm');
+        const gratitudeDate = document.getElementById('gratitudeDate');
+        const gratitudeContent = document.getElementById('gratitudeContent');
+        const bibleVerse = document.getElementById('bibleVerse');
+        const submitBtn = document.getElementById('submitBtn');
+        const authorBtns = document.querySelectorAll('.author-btn');
+        const tagSelector = document.getElementById('tagSelector');
+        const searchInput = document.getElementById('searchInput');
+        const filterTags = document.getElementById('filterTags');
+        const totalCount = document.getElementById('totalCount');
+        const timelineList = document.getElementById('timelineList');
+        const deleteModal = document.getElementById('deleteModal');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMsg');
+
+        // 오늘/과거 날짜를 YYYY-MM-DD 형식으로 반환 (로컬 기준)
+        function formatDateOffset(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        // XSS 방지를 위한 HTML 이스케이프
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // 처리되지 않은 promise rejection 없이 타임아웃을 적용하는 헬퍼
+        function withTimeout(promise, ms, label) {
+            return new Promise((resolve, reject) => {
+                let settled = false;
+                const timer = setTimeout(() => {
+                    if (settled) return;
+                    settled = true;
+                    const err = new Error(`${label} 시간 초과`);
+                    err.code = 'app/timeout';
+                    reject(err);
+                }, ms);
+
+                Promise.resolve(promise).then(
+                    (value) => {
+                        if (settled) return;
+                        settled = true;
+                        clearTimeout(timer);
+                        resolve(value);
+                    },
+                    (err) => {
+                        if (settled) return;
+                        settled = true;
+                        clearTimeout(timer);
+                        reject(err);
+                    }
+                );
+            });
+        }
+
+        // Firebase 오류 코드를 이해하기 쉬운 한글 안내 문구로 변환
+        function getFirebaseErrorHint(err) {
+            const code = String(err?.code || '').toLowerCase();
+            if (code.includes('auth/configuration-not-found') || code.includes('auth/operation-not-allowed')) {
+                return 'Firebase에서 익명(Anonymous) 로그인을 켜면 실시간 공유가 시작돼요.';
+            }
+            if (code.includes('auth/unauthorized-domain')) {
+                return '현재 접속 주소가 승인된 도메인에 없어 임시 모드로 실행 중이에요.';
+            }
+            if (code.includes('auth/invalid-custom-token')) {
+                return '인증 토큰이 맞지 않아 임시 모드로 실행 중이에요.';
+            }
+            if (code.includes('auth/network-request-failed') || code === 'app/timeout') {
+                return '네트워크 연결이 지연되어 임시 모드로 실행 중이에요.';
+            }
+            if (code.includes('permission-denied')) {
+                return 'Firestore 보안 규칙 설정 후 실시간 공유가 연결돼요.';
+            }
+            if (code.includes('not-found') || code.includes('failed-precondition')) {
+                return 'Firestore 데이터베이스 생성 후 실시간 공유가 연결돼요.';
+            }
+            return 'Firebase 설정 완료 전까지 임시 모드로 동작 중이에요.';
+        }
+
+        // 실시간 리스너 안전 해제
+        function cleanupCloudListeners() {
+            if (typeof unsubscribe === 'function') {
+                try { unsubscribe(); } catch (_) {}
+                unsubscribe = null;
+            }
+            if (typeof unsubscribeLock === 'function') {
+                try { unsubscribeLock(); } catch (_) {}
+                unsubscribeLock = null;
+            }
+        }
+
+        // 토스트 알림 표시
+        function showToast(message) {
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+            }, 2600);
+        }
+
+        // 동기화 상태 배지 업데이트
+        function updateSyncStatus(state, customHint = '') {
+            if (syncStatus) {
+                if (state === 'connected') {
+                    syncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 실시간 저장됨`;
+                    syncStatus.title = '기록이 안전하게 실시간으로 저장되고 있어요.';
+                } else if (state === 'local') {
+                    syncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> 체험 모드`;
+                    syncStatus.title = customHint || '현재 화면에서 바로 테스트할 수 있는 임시 모드예요.';
+                } else if (state === 'error') {
+                    syncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> 설정 대기(임시 모드)`;
+                    syncStatus.title = customHint || 'Firebase 설정 완료 전까지 임시 모드로 동작 중이에요.';
+                } else {
+                    syncStatus.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> 연결 중...`;
+                }
+            }
+
+            if (lockSyncHint) {
+                if (state === 'connected') {
+                    lockSyncHint.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span> <span>부부 실시간 공유 연결됨</span>`;
+                } else if (state === 'local') {
+                    lockSyncHint.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span> <span>체험 모드 (배포 후 실시간 공유 가능)</span>`;
+                } else if (state === 'error') {
+                    const msg = customHint || 'Firebase 설정 완료 전까지 임시 모드로 동작 중이에요.';
+                    lockSyncHint.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span> <span>${escapeHtml(msg)}</span>`;
+                } else {
+                    lockSyncHint.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span> <span>연결 상태 확인 중...</span>`;
+                }
+            }
+        }
+
+        // 다크모드 아이콘 동기화 (헤더 및 잠금 화면 모두 반영)
+        function updateThemeIcon() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const iconClass = isDark ? 'fa-solid fa-sun text-base' : 'fa-solid fa-moon text-base';
+            if (themeIcon) themeIcon.className = iconClass;
+            if (lockThemeIcon) lockThemeIcon.className = iconClass;
+        }
+
+        // 비밀번호 해시 변환 (평문 저장 방지용 SHA-256 + 샌드박스 안전 폴백)
+        async function hashPassword(password) {
+            const text = `${PASSCODE_SALT}:${password}`;
+            if (window.crypto && window.crypto.subtle) {
+                try {
+                    const encoded = new TextEncoder().encode(text);
+                    const digest = await window.crypto.subtle.digest('SHA-256', encoded);
+                    const hex = Array.from(new Uint8Array(digest))
+                        .map(b => b.toString(16).padStart(2, '0'))
+                        .join('');
+                    return `sha256:${hex}`;
+                } catch (err) {
+                    console.warn('Web Crypto 사용 불가, 대체 해시를 사용합니다:', err);
+                }
+            }
+            // 로컬 파일 직접 열기 등 Web Crypto 미지원/차단 환경 대비 폴백
+            let h1 = 0xdeadbeef ^ text.length;
+            let h2 = 0x41c6ce57 ^ text.length;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return `fb:${(h2 >>> 0).toString(16).padStart(8, '0')}${(h1 >>> 0).toString(16).padStart(8, '0')}`;
+        }
+
+        // 입력 비밀번호가 현재 설정된 비밀번호와 일치하는지 확인
+        async function verifyPassword(inputPassword) {
+            const expectedHash = storedPasswordHash || await hashPassword(DEFAULT_PASSCODE);
+            const inputHash = await hashPassword(inputPassword);
+            return inputHash === expectedHash;
+        }
+
+        // 비밀번호 설정 로드 완료 처리 및 대기 함수
+        function markLockConfigReady() {
+            if (lockConfigLoaded) return;
+            lockConfigLoaded = true;
+            while (lockReadyResolvers.length > 0) {
+                const resolve = lockReadyResolvers.shift();
+                resolve();
+            }
+        }
+
+        function waitForLockConfig(timeoutMs = 4000) {
+            if (lockConfigLoaded) return Promise.resolve();
+            return new Promise((resolve) => {
+                const timer = setTimeout(() => {
+                    const idx = lockReadyResolvers.indexOf(onReady);
+                    if (idx !== -1) lockReadyResolvers.splice(idx, 1);
+                    resolve();
+                }, timeoutMs);
+                function onReady() {
+                    clearTimeout(timer);
+                    resolve();
+                }
+                lockReadyResolvers.push(onReady);
+            });
+        }
+
+        // 잠금 화면 힌트 문구 업데이트
+        function updateLockHint() {
+            if (!lockHintText) return;
+            if (isDefaultPassword) {
+                lockHintText.innerHTML = `기본 비밀번호: <strong class="text-warm-700 dark:text-amber-300">${DEFAULT_PASSCODE}</strong> (접속 후 상단 자물쇠 버튼에서 변경 가능)`;
+            } else {
+                lockHintText.textContent = '설정하신 부부 전용 비밀번호를 입력해 주세요.';
+            }
+        }
+
+        // 잠금 화면 접속자 선택 버튼 스타일
+        function updateLoginRoleButtons() {
+            loginRoleBtns.forEach(btn => {
+                const isSelected = btn.dataset.loginRole === selectedLoginRole;
+                if (isSelected) {
+                    if (selectedLoginRole === 'husband') {
+                        btn.className = 'login-role-btn flex-1 py-2.5 rounded-xl border-2 text-sm font-medium transition-all flex items-center justify-center gap-2 border-sky-400 bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-500';
+                    } else {
+                        btn.className = 'login-role-btn flex-1 py-2.5 rounded-xl border-2 text-sm font-medium transition-all flex items-center justify-center gap-2 border-rose-400 bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-500';
+                    }
+                } else {
+                    btn.className = 'login-role-btn flex-1 py-2.5 rounded-xl border-2 text-sm font-medium transition-all flex items-center justify-center gap-2 border-transparent bg-warm-50 text-warm-600 hover:bg-warm-100 dark:bg-stone-700/50 dark:text-stone-400 dark:hover:bg-stone-700';
+                }
+            });
+        }
+
+        // 설정 모달 내 접속자 전환 버튼 스타일
+        function updateSwitchRoleButtons() {
+            switchRoleBtns.forEach(btn => {
+                const isActive = btn.dataset.switchRole === currentMember;
+                if (isActive) {
+                    if (currentMember === 'husband') {
+                        btn.className = 'switch-role-btn flex-1 py-2.5 rounded-xl border-2 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 border-sky-400 bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-500';
+                    } else {
+                        btn.className = 'switch-role-btn flex-1 py-2.5 rounded-xl border-2 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 border-rose-400 bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-500';
+                    }
+                } else {
+                    btn.className = 'switch-role-btn flex-1 py-2.5 rounded-xl border-2 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 border-transparent bg-warm-50 text-warm-600 hover:bg-warm-100 dark:bg-stone-700/50 dark:text-stone-300 dark:hover:bg-stone-700';
+                }
+            });
+        }
+
+        // 헤더 부제목에 현재 접속자 반영
+        function updateHeaderRoleText() {
+            if (!headerSubtitle) return;
+            const roleLabel = currentMember === 'husband' ? '남편' : '아내';
+            headerSubtitle.textContent = `${roleLabel} 접속중 · 부부 감사 일기`;
+        }
+
+        // 잠금 해제 처리
+        function unlockApp(role) {
+            isUnlocked = true;
+            currentMember = role;
+            selectedAuthor = role;
+            updateAuthorButtons();
+            updateHeaderRoleText();
+            updateSwitchRoleButtons();
+
+            if (lockScreen) {
+                lockScreen.classList.add('hidden');
+                lockScreen.classList.remove('flex');
+            }
+            if (appHeader) appHeader.classList.remove('hidden');
+            if (appMain) appMain.classList.remove('hidden');
+            if (lockErrorMsg) lockErrorMsg.classList.add('hidden');
+            if (lockPasswordInput) lockPasswordInput.value = '';
+
+            renderTimeline();
+            showRandomGrace();
+            showToast(`${role === 'husband' ? '남편' : '아내'}님, 오늘도 감사가 가득한 하루예요!`);
+        }
+
+        // 화면 다시 잠그기
+        function lockApp() {
+            isUnlocked = false;
+            closeLockSettingsModal();
+            closeDeleteModal();
+
+            if (appHeader) appHeader.classList.add('hidden');
+            if (appMain) appMain.classList.add('hidden');
+            if (lockScreen) {
+                lockScreen.classList.remove('hidden');
+                lockScreen.classList.add('flex');
+            }
+            if (lockPasswordInput) {
+                lockPasswordInput.value = '';
+                lockPasswordInput.type = 'password';
+            }
+            if (lockPwIcon) lockPwIcon.className = 'fa-regular fa-eye text-sm';
+            if (lockErrorMsg) lockErrorMsg.classList.add('hidden');
+            showToast('화면을 안전하게 잠갔어요.');
+        }
+
+        // 잠금/비밀번호 설정 모달 열기/닫기
+        function openLockSettingsModal() {
+            if (!lockSettingsModal) return;
+            updateSwitchRoleButtons();
+            if (currentPwInput) currentPwInput.value = '';
+            if (newPwInput) newPwInput.value = '';
+            if (confirmNewPwInput) confirmNewPwInput.value = '';
+            if (changePwErrorMsg) changePwErrorMsg.classList.add('hidden');
+            lockSettingsModal.classList.remove('hidden');
+            lockSettingsModal.classList.add('flex');
+        }
+
+        function closeLockSettingsModal() {
+            if (!lockSettingsModal) return;
+            lockSettingsModal.classList.add('hidden');
+            lockSettingsModal.classList.remove('flex');
+        }
+
+        // 비밀번호 오류 흔들림 연출
+        function showLockError(message) {
+            if (lockErrorMsg) {
+                lockErrorMsg.textContent = message;
+                lockErrorMsg.classList.remove('hidden');
+            }
+            if (lockCard) {
+                lockCard.classList.remove('animate-shake');
+                void lockCard.offsetWidth;
+                lockCard.classList.add('animate-shake');
+            }
+        }
+
+        // 작성자 버튼 스타일 업데이트
+        function updateAuthorButtons() {
+            authorBtns.forEach(btn => {
+                const isSelected = btn.dataset.author === selectedAuthor;
+                if (isSelected) {
+                    if (selectedAuthor === 'husband') {
+                        btn.className = 'author-btn flex-1 py-2.5 rounded-xl border-2 text-sm font-medium transition-all flex items-center justify-center gap-2 border-sky-400 bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-500';
+                    } else {
+                        btn.className = 'author-btn flex-1 py-2.5 rounded-xl border-2 text-sm font-medium transition-all flex items-center justify-center gap-2 border-rose-400 bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-500';
+                    }
+                } else {
+                    btn.className = 'author-btn flex-1 py-2.5 rounded-xl border-2 text-sm font-medium transition-all flex items-center justify-center gap-2 border-transparent bg-warm-50 text-warm-600 hover:bg-warm-100 dark:bg-stone-700/50 dark:text-stone-400 dark:hover:bg-stone-700';
+                }
+            });
+        }
+
+        // 작성 폼 태그 선택기 렌더링
+        function renderTagSelector() {
+            if (!tagSelector) return;
+            tagSelector.innerHTML = '';
+            TAGS.forEach(tag => {
+                const isSelected = tag === selectedTag;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = `#${tag}`;
+                btn.className = `px-3 py-1.5 rounded-xl text-xs font-medium transition-all active:scale-95 ${
+                    isSelected
+                        ? 'bg-warm-700 text-white dark:bg-warm-500 shadow-sm'
+                        : 'bg-warm-100 text-warm-700 hover:bg-warm-200 dark:bg-stone-700 dark:text-stone-300 dark:hover:bg-stone-600'
+                }`;
+                btn.addEventListener('click', () => {
+                    selectedTag = tag;
+                    renderTagSelector();
+                });
+                tagSelector.appendChild(btn);
+            });
+        }
+
+        // 타임라인 필터 태그 렌더링
+        function renderFilterTags() {
+            if (!filterTags) return;
+            filterTags.innerHTML = '';
+            ['전체', ...TAGS].forEach(tag => {
+                const isActive = tag === activeFilter;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = tag === '전체' ? '전체보기' : `#${tag}`;
+                btn.className = `shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all border ${
+                    isActive
+                        ? 'bg-warm-800 text-white border-warm-800 dark:bg-warm-200 dark:text-stone-900 dark:border-warm-200 shadow-sm'
+                        : 'bg-white text-warm-600 border-warm-200 hover:bg-warm-50 dark:bg-stone-800 dark:text-stone-300 dark:border-stone-700'
+                }`;
+                btn.addEventListener('click', () => {
+                    activeFilter = tag;
+                    renderFilterTags();
+                    renderTimeline();
+                });
+                filterTags.appendChild(btn);
+            });
+        }
+
+        // 랜덤 은혜 뽑기
+        function showRandomGrace() {
+            if (!graceQuoteText || !graceQuoteMeta || !graceQuoteVerse) return;
+
+            if (entries.length === 0) {
+                graceQuoteText.textContent = '"아직 기록된 감사가 없어요. 첫 번째 감사를 남겨보세요!"';
+                graceQuoteVerse.classList.add('hidden');
+                graceQuoteMeta.textContent = '- 에벤에셀의 하나님을 기억하며';
+                return;
+            }
+
+            let idx = Math.floor(Math.random() * entries.length);
+            if (entries.length > 1 && idx === lastRandomIndex) {
+                idx = (idx + 1) % entries.length;
+            }
+            lastRandomIndex = idx;
+
+            const item = entries[idx];
+            const authorName = item.author === 'husband' ? '남편' : '아내';
+
+            graceQuoteText.classList.remove('animate-fade-in');
+            void graceQuoteText.offsetWidth;
+            graceQuoteText.textContent = `"${item.content}"`;
+            graceQuoteText.classList.add('animate-fade-in');
+
+            if (item.verse) {
+                graceQuoteVerse.textContent = item.verse;
+                graceQuoteVerse.classList.remove('hidden');
+            } else {
+                graceQuoteVerse.classList.add('hidden');
+            }
+
+            graceQuoteMeta.innerHTML = `
+                <span class="font-medium">${escapeHtml(item.date)}</span>
+                <span>·</span>
+                <span>${authorName}의 기록</span>
+                <span>·</span>
+                <span class="text-warm-700 dark:text-amber-300 font-medium">#${escapeHtml(item.tag)}</span>
+            `;
+        }
+
+        // 타임라인 필터링 및 렌더링
+        function renderTimeline() {
+            if (!timelineList) return;
+
+            const normalizedQuery = searchQuery.trim().toLowerCase();
+            const filtered = entries.filter(item => {
+                const matchesTag = activeFilter === '전체' || item.tag === activeFilter;
+                if (!matchesTag) return false;
+                if (!normalizedQuery) return true;
+                return (
+                    String(item.content || '').toLowerCase().includes(normalizedQuery) ||
+                    String(item.verse || '').toLowerCase().includes(normalizedQuery) ||
+                    String(item.tag || '').toLowerCase().includes(normalizedQuery)
+                );
+            });
+
+            if (totalCount) {
+                totalCount.textContent = `총 ${filtered.length}개`;
+            }
+
+            timelineList.innerHTML = '';
+
+            if (filtered.length === 0) {
+                const hasAnyEntries = entries.length > 0;
+                timelineList.innerHTML = `
+                    <div class="text-center py-12 px-4 bg-white/60 dark:bg-stone-800/50 rounded-3xl border border-dashed border-warm-300 dark:border-stone-700 space-y-3">
+                        <i class="fa-regular fa-note-sticky text-3xl text-warm-300 dark:text-stone-600"></i>
+                        <p class="text-sm text-warm-600 dark:text-stone-400">
+                            ${hasAnyEntries ? '조건에 맞는 감사 기록을 찾지 못했어요.' : '아직 기록된 감사가 없어요. 첫 번째 감사를 적어볼까요?'}
+                        </p>
+                        ${!hasAnyEntries ? `
+                            <button type="button" data-action="seed-samples" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium bg-warm-100 hover:bg-warm-200 text-warm-800 dark:bg-stone-700 dark:hover:bg-stone-600 dark:text-stone-100 transition-colors">
+                                <i class="fa-solid fa-wand-magic-sparkles text-[11px]"></i> 예시 감사 3개 채워보기
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const isHusband = item.author === 'husband';
+                const badgeClass = isHusband
+                    ? 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-800'
+                    : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800';
+                const authorLabel = isHusband ? '남편' : '아내';
+                const amenCount = item.amenCount || 0;
+                const heartCount = item.heartCount || 0;
+
+                const card = document.createElement('article');
+                card.className = 'bg-white dark:bg-stone-800 rounded-3xl p-5 shadow-sm border border-warm-200/70 dark:border-stone-700 animate-fade-in space-y-3';
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${badgeClass}">
+                                ${authorLabel}
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-warm-100 text-warm-700 dark:bg-stone-700 dark:text-stone-300">
+                                #${escapeHtml(item.tag)}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <time class="text-xs text-warm-400 dark:text-stone-500">${escapeHtml(item.date)}</time>
+                            <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}" class="w-8 h-8 rounded-full flex items-center justify-center text-warm-300 hover:text-rose-500 hover:bg-rose-50 dark:text-stone-600 dark:hover:text-rose-400 dark:hover:bg-rose-900/20 transition-colors" aria-label="기록 삭제" title="기록 삭제">
+                                <i class="fa-regular fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="text-sm leading-relaxed text-warm-900 dark:text-stone-100 whitespace-pre-wrap break-words">${escapeHtml(item.content)}</p>
+
+                    ${item.verse ? `
+                        <div class="bg-warm-50 dark:bg-stone-900/60 rounded-2xl p-3.5 border-l-4 border-warm-400 dark:border-amber-500/70">
+                            <p class="font-serif text-xs text-warm-700 dark:text-amber-200/90 leading-relaxed break-words">
+                                <i class="fa-solid fa-quote-left text-[10px] mr-1.5 opacity-60"></i>${escapeHtml(item.verse)}
+                            </p>
+                        </div>
+                    ` : ''}
+
+                    <div class="pt-2.5 border-t border-warm-100 dark:border-stone-700/70 flex items-center gap-2">
+                        <button type="button" data-action="react" data-type="amen" data-id="${escapeHtml(item.id)}" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all active:scale-95 flex items-center gap-1.5 border ${
+                            amenCount > 0
+                                ? 'bg-amber-50 border-amber-300 text-amber-700 dark:bg-amber-900/30 dark:border-amber-700 dark:text-amber-300'
+                                : 'bg-warm-50 border-warm-200/80 text-warm-600 hover:bg-warm-100 dark:bg-stone-700/40 dark:border-stone-600 dark:text-stone-300'
+                        }">
+                            <i class="fa-solid fa-hands-praying"></i> 아멘 <span>${amenCount}</span>
+                        </button>
+                        <button type="button" data-action="react" data-type="heart" data-id="${escapeHtml(item.id)}" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all active:scale-95 flex items-center gap-1.5 border ${
+                            heartCount > 0
+                                ? 'bg-rose-50 border-rose-300 text-rose-600 dark:bg-rose-900/30 dark:border-rose-700 dark:text-rose-300'
+                                : 'bg-warm-50 border-warm-200/80 text-warm-600 hover:bg-warm-100 dark:bg-stone-700/40 dark:border-stone-600 dark:text-stone-300'
+                        }">
+                            <i class="fa-solid fa-heart"></i> 사랑해 <span>${heartCount}</span>
+                        </button>
+                    </div>
+                `;
+                timelineList.appendChild(card);
+            });
+        }
+
+        // 리액션(아멘/사랑해) 처리
+        async function handleReaction(id, type) {
+            const entry = entries.find(e => e.id === id);
+            if (!entry) return;
+
+            const nextAmen = type === 'amen' ? (entry.amenCount || 0) + 1 : (entry.amenCount || 0);
+            const nextHeart = type === 'heart' ? (entry.heartCount || 0) + 1 : (entry.heartCount || 0);
+
+            if (isCloudMode && db && currentUser && firestoreApi) {
+                try {
+                    const docRef = firestoreApi.doc(db, 'artifacts', appId, 'public', 'data', 'gratitude_entries', id);
+                    if (type === 'amen') {
+                        await firestoreApi.updateDoc(docRef, { amenCount: nextAmen });
+                    } else {
+                        await firestoreApi.updateDoc(docRef, { heartCount: nextHeart });
+                    }
+                    return;
+                } catch (err) {
+                    console.warn('리액션 저장 오류:', err);
+                    showToast('잠시 후 다시 시도해 주세요.');
+                    return;
+                }
+            }
+
+            // 체험/임시 모드 반영
+            entry.amenCount = nextAmen;
+            entry.heartCount = nextHeart;
+            renderTimeline();
+        }
+
+        // 삭제 확인 모달 열기/닫기
+        function openDeleteModal(id) {
+            pendingDeleteId = id;
+            if (!deleteModal) return;
+            deleteModal.classList.remove('hidden');
+            deleteModal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            if (!deleteModal) return;
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+        }
+
+        // 실제 삭제 실행
+        async function executeDelete(id) {
+            if (!id) return;
+
+            if (isCloudMode && db && currentUser && firestoreApi) {
+                try {
+                    const docRef = firestoreApi.doc(db, 'artifacts', appId, 'public', 'data', 'gratitude_entries', id);
+                    await firestoreApi.deleteDoc(docRef);
+                    showToast('감사 기록이 삭제되었습니다.');
+                    return;
+                } catch (err) {
+                    console.warn('삭제 오류:', err);
+                    showToast('삭제 중 오류가 발생했습니다.');
+                    return;
+                }
+            }
+
+            entries = entries.filter(e => e.id !== id);
+            renderTimeline();
+            showRandomGrace();
+            showToast('감사 기록이 삭제되었습니다.');
+        }
+
+        // 예시 감사 3개 채우기
+        async function seedSamples() {
+            if (isCloudMode && db && currentUser && firestoreApi) {
+                try {
+                    const colRef = firestoreApi.collection(db, 'artifacts', appId, 'public', 'data', 'gratitude_entries');
+                    for (const sample of SAMPLE_ENTRIES) {
+                        await firestoreApi.addDoc(colRef, { ...sample });
+                    }
+                    showToast('예시 감사 3개를 채워두었어요!');
+                    return;
+                } catch (err) {
+                    console.warn('예시 추가 오류:', err);
+                    showToast('예시 데이터를 추가하지 못했어요.');
+                    return;
+                }
+            }
+
+            entries = SAMPLE_ENTRIES.map((s, idx) => ({
+                id: `sample-${Date.now()}-${idx}`,
+                ...s
+            })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            renderTimeline();
+            showRandomGrace();
+            showToast('예시 감사 3개를 채워두었어요!');
+        }
+
+        // 체험/임시 모드 전환 (중복 호출 방지 및 리스너 정리 포함)
+        function activateLocalFallback(statusState = 'local', customHint = '') {
+            cleanupCloudListeners();
+            isCloudMode = false;
+            cloudFallbackActivated = true;
+            updateSyncStatus(statusState, customHint);
+            markLockConfigReady();
+            updateLockHint();
+            if (entries.length === 0) {
+                entries = SAMPLE_ENTRIES.map((s, idx) => ({
+                    id: `local-${idx + 1}`,
+                    ...s
+                })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            }
+            renderTimeline();
+            showRandomGrace();
+        }
+
+        // 실시간 저장소 연결 시도 (실패해도 화면은 정상 작동하도록 보호)
+        async function connectCloudStorage() {
+            cloudFallbackActivated = false;
+            updateSyncStatus('connecting');
+
+            // 외부 배포용 설정 우선 사용, 없으면 미리보기 환경 설정 사용
+            const usingDeployConfig = Boolean(DEPLOY_FIREBASE_CONFIG);
+            let firebaseConfig = null;
+            if (usingDeployConfig) {
+                firebaseConfig = DEPLOY_FIREBASE_CONFIG;
+            } else if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    firebaseConfig = typeof __firebase_config === 'string'
+                        ? JSON.parse(__firebase_config)
+                        : __firebase_config;
+                } catch (err) {
+                    console.warn('설정 파싱 오류:', err);
+                    activateLocalFallback('error', getFirebaseErrorHint(err));
+                    return;
+                }
+            } else {
+                activateLocalFallback('local');
+                return;
+            }
+
+            try {
+                // 원격 모듈을 동적으로 불러와 차단/오프라인 상황에서도 스크립트가 깨지지 않도록 보호
+                const [appMod, authMod, fsMod] = await withTimeout(
+                    Promise.all([
+                        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+                        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+                        import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+                    ]),
+                    10000,
+                    'Firebase 모듈 로드'
+                );
+
+                // 중복 초기화 방지
+                const existingApps = typeof appMod.getApps === 'function' ? appMod.getApps() : [];
+                const app = existingApps.length > 0
+                    ? appMod.getApp()
+                    : appMod.initializeApp(firebaseConfig);
+                const auth = authMod.getAuth(app);
+                db = fsMod.getFirestore(app);
+                firestoreApi = fsMod;
+
+                // 인증 수행: 외부 배포 설정 사용 시에는 호스트의 커스텀 토큰을 사용하지 않고 익명 로그인만 수행
+                if (!usingDeployConfig && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const userCred = await withTimeout(
+                        authMod.signInWithCustomToken(auth, __initial_auth_token),
+                        10000,
+                        '인증'
+                    );
+                    currentUser = userCred.user;
+                } else {
+                    const userCred = await withTimeout(
+                        authMod.signInAnonymously(auth),
+                        10000,
+                        '익명 로그인'
+                    );
+                    currentUser = userCred.user;
+                }
+
+                if (!currentUser) {
+                    activateLocalFallback('error', '익명 로그인에 실패해 임시 모드로 동작 중이에요.');
+                    return;
+                }
+
+                isCloudMode = true;
+
+                // 부부 전용 비밀번호 설정 실시간 구독 (규칙 준수: public/data 하위 문서)
+                const lockDocRef = fsMod.doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'couple_lock');
+                unsubscribeLock = fsMod.onSnapshot(
+                    lockDocRef,
+                    (docSnap) => {
+                        if (cloudFallbackActivated) return;
+                        if (docSnap.exists() && docSnap.data()?.passwordHash) {
+                            storedPasswordHash = docSnap.data().passwordHash;
+                            isDefaultPassword = false;
+                        } else {
+                            storedPasswordHash = null;
+                            isDefaultPassword = true;
+                        }
+                        markLockConfigReady();
+                        updateLockHint();
+                    },
+                    (error) => {
+                        console.warn('비밀번호 설정 동기화 제한:', error?.code || error);
+                        markLockConfigReady();
+                        updateLockHint();
+                        if (!cloudFallbackActivated) {
+                            activateLocalFallback('error', getFirebaseErrorHint(error));
+                        }
+                    }
+                );
+
+                const colRef = fsMod.collection(db, 'artifacts', appId, 'public', 'data', 'gratitude_entries');
+                let isFirstSnapshot = true;
+
+                // 단순 컬렉션 실시간 구독 (정렬은 메모리에서 수행)
+                unsubscribe = fsMod.onSnapshot(
+                    colRef,
+                    (snapshot) => {
+                        if (cloudFallbackActivated) return;
+                        const loaded = [];
+                        snapshot.forEach((docSnap) => {
+                            loaded.push({ id: docSnap.id, ...docSnap.data() });
+                        });
+                        loaded.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                        entries = loaded;
+
+                        updateSyncStatus('connected');
+                        renderTimeline();
+
+                        if (isFirstSnapshot) {
+                            showRandomGrace();
+                            isFirstSnapshot = false;
+                        }
+                    },
+                    (error) => {
+                        console.warn('실시간 동기화 제한:', error?.code || error);
+                        if (!cloudFallbackActivated) {
+                            activateLocalFallback('error', getFirebaseErrorHint(error));
+                        }
+                    }
+                );
+            } catch (err) {
+                console.warn('클라우드 연결 대기, 임시 모드로 전환:', err?.code || err);
+                activateLocalFallback('error', getFirebaseErrorHint(err));
+            }
+        }
+
+        // 모든 UI 이벤트 연결
+        function bindEvents() {
+            // 다크모드 토글 (헤더 및 잠금 화면 공통)
+            const toggleTheme = () => {
+                document.documentElement.classList.toggle('dark');
+                updateThemeIcon();
+            };
+            if (themeToggle) themeToggle.addEventListener('click', toggleTheme);
+            if (lockThemeToggle) lockThemeToggle.addEventListener('click', toggleTheme);
+
+            // 잠금 화면 접속자 선택
+            loginRoleBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedLoginRole = btn.dataset.loginRole;
+                    updateLoginRoleButtons();
+                });
+            });
+
+            // 잠금 화면 비밀번호 보기/숨기기
+            if (toggleLockPwVisibility && lockPasswordInput && lockPwIcon) {
+                toggleLockPwVisibility.addEventListener('click', () => {
+                    const isHidden = lockPasswordInput.type === 'password';
+                    lockPasswordInput.type = isHidden ? 'text' : 'password';
+                    lockPwIcon.className = isHidden ? 'fa-regular fa-eye-slash text-sm' : 'fa-regular fa-eye text-sm';
+                });
+            }
+
+            // 잠금 해제 제출
+            if (unlockForm) {
+                unlockForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const pw = lockPasswordInput ? lockPasswordInput.value.trim() : '';
+                    if (!pw) {
+                        showLockError('비밀번호를 입력해 주세요.');
+                        return;
+                    }
+
+                    if (unlockBtn) {
+                        unlockBtn.disabled = true;
+                        unlockBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-xs"></i> 확인 중...`;
+                    }
+
+                    try {
+                        await waitForLockConfig(4000);
+                        const matched = await verifyPassword(pw);
+                        if (matched) {
+                            unlockApp(selectedLoginRole);
+                        } else {
+                            showLockError('비밀번호가 일치하지 않아요. 다시 확인해 주세요.');
+                            if (lockPasswordInput) {
+                                lockPasswordInput.value = '';
+                                lockPasswordInput.focus();
+                            }
+                        }
+                    } catch (err) {
+                        console.warn('비밀번호 확인 오류:', err);
+                        showLockError('확인 중 문제가 발생했어요. 다시 시도해 주세요.');
+                    } finally {
+                        if (unlockBtn) {
+                            unlockBtn.disabled = false;
+                            unlockBtn.innerHTML = `<i class="fa-solid fa-key text-xs"></i> 우리 공간 열기`;
+                        }
+                    }
+                });
+            }
+
+            // 잠금/비밀번호 설정 모달 열기/닫기
+            if (openLockSettingsBtn) openLockSettingsBtn.addEventListener('click', openLockSettingsModal);
+            if (closeLockSettingsBtn) closeLockSettingsBtn.addEventListener('click', closeLockSettingsModal);
+            if (lockSettingsModal) {
+                lockSettingsModal.addEventListener('click', (e) => {
+                    if (e.target === lockSettingsModal) closeLockSettingsModal();
+                });
+            }
+
+            // 설정 모달 내 접속자 전환
+            switchRoleBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentMember = btn.dataset.switchRole;
+                    selectedAuthor = currentMember;
+                    selectedLoginRole = currentMember;
+                    updateSwitchRoleButtons();
+                    updateLoginRoleButtons();
+                    updateAuthorButtons();
+                    updateHeaderRoleText();
+                    showToast(`${currentMember === 'husband' ? '남편' : '아내'}님으로 전환되었어요.`);
+                });
+            });
+
+            // 지금 화면 잠그기 버튼
+            if (lockNowBtn) lockNowBtn.addEventListener('click', lockApp);
+
+            // 비밀번호 변경 제출
+            if (changePasswordForm) {
+                changePasswordForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const curPw = currentPwInput ? currentPwInput.value.trim() : '';
+                    const newPw = newPwInput ? newPwInput.value.trim() : '';
+                    const confirmPw = confirmNewPwInput ? confirmNewPwInput.value.trim() : '';
+
+                    const showPwErr = (msg) => {
+                        if (!changePwErrorMsg) return;
+                        changePwErrorMsg.textContent = msg;
+                        changePwErrorMsg.classList.remove('hidden');
+                    };
+
+                    if (changePwErrorMsg) changePwErrorMsg.classList.add('hidden');
+                    if (!curPw) {
+                        showPwErr('현재 비밀번호를 입력해 주세요.');
+                        return;
+                    }
+                    if (newPw.length < 4) {
+                        showPwErr('새 비밀번호는 4자 이상으로 설정해 주세요.');
+                        return;
+                    }
+                    if (newPw !== confirmPw) {
+                        showPwErr('새 비밀번호와 확인 입력이 일치하지 않아요.');
+                        return;
+                    }
+
+                    if (saveNewPwBtn) saveNewPwBtn.disabled = true;
+
+                    try {
+                        const isValidCurrent = await verifyPassword(curPw);
+                        if (!isValidCurrent) {
+                            showPwErr('현재 비밀번호가 올바르지 않아요.');
+                            return;
+                        }
+
+                        const nextHash = await hashPassword(newPw);
+
+                        if (isCloudMode && db && currentUser && firestoreApi) {
+                            const lockDocRef = firestoreApi.doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'couple_lock');
+                            await firestoreApi.setDoc(lockDocRef, {
+                                passwordHash: nextHash,
+                                updatedAt: Date.now(),
+                                updatedBy: currentMember
+                            });
+                            storedPasswordHash = nextHash;
+                            isDefaultPassword = false;
+                            updateLockHint();
+                            closeLockSettingsModal();
+                            showToast('부부 전용 비밀번호가 안전하게 변경되었어요!');
+                        } else {
+                            storedPasswordHash = nextHash;
+                            isDefaultPassword = false;
+                            updateLockHint();
+                            closeLockSettingsModal();
+                            showToast('임시 모드에서 비밀번호가 변경되었어요 (새로고침 시 초기화).');
+                        }
+                    } catch (err) {
+                        console.warn('비밀번호 변경 오류:', err);
+                        showPwErr('변경 중 오류가 발생했어요. 다시 시도해 주세요.');
+                    } finally {
+                        if (saveNewPwBtn) saveNewPwBtn.disabled = false;
+                    }
+                });
+            }
+
+            // 작성자 토글
+            authorBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedAuthor = btn.dataset.author;
+                    updateAuthorButtons();
+                });
+            });
+
+            // 랜덤 은혜 뽑기 버튼
+            if (randomGraceBtn) {
+                randomGraceBtn.addEventListener('click', showRandomGrace);
+            }
+
+            // 실시간 검색
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    searchQuery = e.target.value;
+                    renderTimeline();
+                });
+            }
+
+            // 타임라인 버튼 이벤트 위임 (리액션 / 삭제 / 예시 채우기)
+            if (timelineList) {
+                timelineList.addEventListener('click', (e) => {
+                    const targetBtn = e.target.closest('button[data-action]');
+                    if (!targetBtn) return;
+
+                    const action = targetBtn.dataset.action;
+                    const id = targetBtn.dataset.id;
+
+                    if (action === 'react') {
+                        handleReaction(id, targetBtn.dataset.type);
+                    } else if (action === 'delete') {
+                        openDeleteModal(id);
+                    } else if (action === 'seed-samples') {
+                        seedSamples();
+                    }
+                });
+            }
+
+            // 삭제 확인 모달 버튼
+            if (cancelDeleteBtn) {
+                cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+            }
+            if (confirmDeleteBtn) {
+                confirmDeleteBtn.addEventListener('click', async () => {
+                    const idToDelete = pendingDeleteId;
+                    closeDeleteModal();
+                    await executeDelete(idToDelete);
+                });
+            }
+            if (deleteModal) {
+                deleteModal.addEventListener('click', (e) => {
+                    if (e.target === deleteModal) closeDeleteModal();
+                });
+            }
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (deleteModal && !deleteModal.classList.contains('hidden')) closeDeleteModal();
+                    if (lockSettingsModal && !lockSettingsModal.classList.contains('hidden')) closeLockSettingsModal();
+                }
+            });
+
+            // 감사 저장 폼 제출
+            if (gratitudeForm) {
+                gratitudeForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const content = gratitudeContent ? gratitudeContent.value.trim() : '';
+                    if (!content) {
+                        showToast('감사한 내용을 한 줄이라도 적어주세요.');
+                        return;
+                    }
+
+                    const dateStr = (gratitudeDate && gratitudeDate.value) ? gratitudeDate.value : formatDateOffset(0);
+                    const verseStr = bibleVerse ? bibleVerse.value.trim() : '';
+
+                    const newEntry = {
+                        date: dateStr,
+                        createdAt: Date.now(),
+                        author: selectedAuthor,
+                        tag: selectedTag,
+                        content: content,
+                        verse: verseStr,
+                        amenCount: 0,
+                        heartCount: 0
+                    };
+
+                    if (submitBtn) submitBtn.disabled = true;
+
+                    try {
+                        if (isCloudMode && db && currentUser && firestoreApi) {
+                            const colRef = firestoreApi.collection(db, 'artifacts', appId, 'public', 'data', 'gratitude_entries');
+                            await firestoreApi.addDoc(colRef, newEntry);
+                        } else {
+                            entries.unshift({
+                                id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                                ...newEntry
+                            });
+                            entries.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                            renderTimeline();
+                            showRandomGrace();
+                        }
+
+                        if (gratitudeContent) gratitudeContent.value = '';
+                        if (bibleVerse) bibleVerse.value = '';
+                        activeFilter = '전체';
+                        searchQuery = '';
+                        if (searchInput) searchInput.value = '';
+                        renderFilterTags();
+                        showToast('소중한 감사가 저장되었습니다.');
+                    } catch (err) {
+                        console.warn('저장 오류:', err);
+                        showToast('저장 중 오류가 발생했어요. 다시 시도해 주세요.');
+                    } finally {
+                        if (submitBtn) submitBtn.disabled = false;
+                    }
+                });
+            }
+        }
+
+        // 앱 초기화 (화면 먼저 즉시 그린 뒤 실시간 연결 진행)
+        let initialized = false;
+        function initApp() {
+            if (initialized) return;
+            initialized = true;
+
+            if (gratitudeDate) {
+                gratitudeDate.value = formatDateOffset(0);
+            }
+            updateThemeIcon();
+            updateLoginRoleButtons();
+            updateHeaderRoleText();
+            updateLockHint();
+            updateAuthorButtons();
+            renderTagSelector();
+            renderFilterTags();
+            renderTimeline();
+            bindEvents();
+            connectCloudStorage();
+        }
+
+        // 페이지 로드 시점과 무관하게 안정적으로 실행
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
